@@ -82,6 +82,7 @@ namespace Client.Envir.Translations
         public override string GameSceneThrowTooFar { get; set; } = "目标距离太远，无法使用{0}";
         public override string GameSceneHoldTooHeavy { get; set; } = "无法手持 {0}，该物品过重。";
         public override string GameSceneNeedFishingRod { get; set; } = "无法手持 {0}，必须先手持钓竿。";
+        public override string FishingRemoveCostume { get; set; } = "请先脱下时装再钓鱼。";
         public override string GameSceneWearTooHeavy { get; set; } = "无法穿戴 {0}，该物品过重。";
         public override string ChatLayoutLoaded { get; set; } = "聊天布局已加载。";
         public override string ChatLayoutSaved { get; set; } = "聊天布局已保存。";

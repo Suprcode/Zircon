@@ -8630,6 +8630,8 @@ namespace Server.Models
 
         public bool CanWearItem(UserItem item, EquipmentSlot slot)
         {
+            if (Fishing && slot == EquipmentSlot.Costume) return false;
+
             if (!Functions.CorrectSlot(item.Info.ItemType, slot) || !CanUseItem(item))
                 return false;
 
@@ -14248,6 +14250,13 @@ namespace Server.Models
 
         public void FishingCast(FishingState state, MirDirection castDirection, Point floatLocation, bool caught = false)
         {
+            if (Equipment[(int)EquipmentSlot.Costume] != null)
+            {
+                if (Fishing) ResetFishing();
+                Enqueue(new S.ObjectFishing { ObjectID = ObjectID, State = FishingState.Cancel, Direction = Direction });
+                return;
+            }
+
             if (SEnvir.Now < ActionTime || SEnvir.Now < AttackTime)
             {
                 if (!PacketWaiting)

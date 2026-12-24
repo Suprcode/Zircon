@@ -82,6 +82,7 @@ namespace Client.Envir.Translations
         public abstract string GameSceneThrowTooFar { get; set; }
         public abstract string GameSceneHoldTooHeavy { get; set; }
         public abstract string GameSceneNeedFishingRod { get; set; }
+        public abstract string FishingRemoveCostume { get; set; }
         public abstract string GameSceneWearTooHeavy { get; set; }
         public abstract string ChatLayoutLoaded { get; set; }
         public abstract string ChatLayoutSaved { get; set; }

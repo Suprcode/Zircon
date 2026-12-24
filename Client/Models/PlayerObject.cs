@@ -186,19 +186,27 @@ namespace Client.Models
         };
         #endregion
 
-        #region Costume Librarys
-        public Dictionary<int, LibraryFile> CostumeList = new()
+        #region Costume libraries
+        private readonly record struct CostumeSprite(LibraryFile Library, int FrameBase, bool UsesAssassinFrames);
+        private CostumeSprite? costumeSprite;
+
+        private static CostumeSprite? ResolveCostume(int shape, MirGender gender, MirClass playerClass)
         {
-            [0] = LibraryFile.M_Costume,
-            [1] = LibraryFile.M_CostumeEx1,
+            bool female = gender == MirGender.Female;
 
-            [0 + FemaleOffSet] = LibraryFile.WM_Costume,
-            [1 + FemaleOffSet] = LibraryFile.WM_CostumeEx1,
+            // Only the first seven costumes have dedicated 3,000-frame Assassin blocks.
+            if (playerClass == MirClass.Assassin && shape is >= 0 and <= 6)
+                return new(female ? LibraryFile.WM_CostumeA : LibraryFile.M_CostumeA, shape * 3000, true);
 
-            [0 + AssassinOffSet] = LibraryFile.M_CostumeA,
-
-            [0 + AssassinOffSet + FemaleOffSet] = LibraryFile.WM_CostumeA,
-        };
+            // Standard blocks include Assassin attacks. WM-CostumeEx1 ends after shape 13.
+            return shape switch
+            {
+                >= 0 and <= 9 => new(female ? LibraryFile.WM_Costume : LibraryFile.M_Costume, shape * 5000, false),
+                >= 10 and <= 18 => new(female && shape <= 13 ? LibraryFile.WM_CostumeEx1 : LibraryFile.M_CostumeEx1,
+                    (shape - 10) * 5000, false),
+                _ => null
+            };
+        }
 
         public static readonly List<int> CostumeShapeHideWeapon = new()
         {
@@ -247,7 +255,25 @@ namespace Client.Models
         public int ArmourShape, CostumeShape;
         public int ArmourShift;
         public Color ArmourColour;
-        public int ArmourFrame => DrawFrame + (CostumeShape >= 0 ? (CostumeShape % 10) : (ArmourShape % 11)) * ArmourShapeOffSet + ArmourShift;
+        public int ArmourFrame => costumeSprite is { } sprite
+            ? DrawFrame + sprite.FrameBase + (sprite.UsesAssassinFrames ? ArmourShift : 0)
+            : DrawFrame + (ArmourShape % 11) * ArmourShapeOffSet + ArmourShift;
+
+        private void UpdateBodyLibrary(int armourOffset, LibraryFile defaultBody)
+        {
+            costumeSprite = ResolveCostume(CostumeShape, Gender, Class);
+            if (costumeSprite is { } sprite && CEnvir.LibraryList.TryGetValue(sprite.Library, out BodyLibrary))
+                return;
+
+            costumeSprite = null;
+            if (!ArmourList.TryGetValue(ArmourShape / 11 + armourOffset, out var file))
+            {
+                file = defaultBody;
+                ArmourShape = 0;
+            }
+
+            CEnvir.LibraryList.TryGetValue(file, out BodyLibrary);
+        }
 
         public MirLibrary HorseLibrary, HorseShapeLibrary, HorseShapeLibrary2;
         public int HorseShape;
@@ -405,22 +431,7 @@ namespace Client.Models
                     {
                         case MirGender.Male:
 
-                            if (!ArmourList.TryGetValue(ArmourShape / 11, out file))
-                            {
-                                file = LibraryFile.M_Hum;
-                                ArmourShape = 0;
-                            }
-
-                            if (CostumeShape >= 0)
-                            {
-                                if (!CostumeList.TryGetValue(CostumeShape / 10, out file))
-                                {
-                                    file = LibraryFile.M_Hum;
-                                    ArmourShape = 0;
-                                }
-                            }
-
-                            CEnvir.LibraryList.TryGetValue(file, out BodyLibrary);
+                            UpdateBodyLibrary(0, LibraryFile.M_Hum);
 
                             CEnvir.LibraryList.TryGetValue(LibraryFile.M_Hair, out HairLibrary);
 
@@ -439,22 +450,7 @@ namespace Client.Models
                             break;
                         case MirGender.Female:
 
-                            if (!ArmourList.TryGetValue(ArmourShape / 11 + FemaleOffSet, out file))
-                            {
-                                file = LibraryFile.WM_Hum;
-                                ArmourShape = 0;
-                            }
-
-                            if (CostumeShape >= 0)
-                            {
-                                if (!CostumeList.TryGetValue(CostumeShape / 10 + FemaleOffSet, out file))
-                                {
-                                    file = LibraryFile.WM_Hum;
-                                    ArmourShape = 0;
-                                }
-                            }
-
-                            CEnvir.LibraryList.TryGetValue(file, out BodyLibrary);
+                            UpdateBodyLibrary(FemaleOffSet, LibraryFile.WM_Hum);
 
                             CEnvir.LibraryList.TryGetValue(LibraryFile.WM_Hair, out HairLibrary);
 
@@ -480,22 +476,7 @@ namespace Client.Models
                     switch (Gender)
                     {
                         case MirGender.Male:
-                            if (!ArmourList.TryGetValue(ArmourShape / 11 + AssassinOffSet, out file))
-                            {
-                                file = LibraryFile.M_HumA;
-                                ArmourShape = 0;
-                            }
-
-                            if (CostumeShape >= 0)
-                            {
-                                if (!CostumeList.TryGetValue(CostumeShape / 10 + AssassinOffSet, out file))
-                                {
-                                    file = LibraryFile.M_HumA;
-                                    ArmourShape = 0;
-                                }
-                            }
-
-                            CEnvir.LibraryList.TryGetValue(file, out BodyLibrary);
+                            UpdateBodyLibrary(AssassinOffSet, LibraryFile.M_HumA);
                             CEnvir.LibraryList.TryGetValue(LibraryFile.M_HairA, out HairLibrary);
 
                             if (!HelmetList.TryGetValue(((HelmetShape - 1) / 10) + AssassinOffSet, out file)) file = LibraryFile.None;
@@ -525,22 +506,7 @@ namespace Client.Models
                             }
                             break;
                         case MirGender.Female:
-                            if (!ArmourList.TryGetValue(ArmourShape / 11 + AssassinOffSet + FemaleOffSet, out file))
-                            {
-                                file = LibraryFile.WM_HumA;
-                                ArmourShape = 0;
-                            }
-
-                            if (CostumeShape >= 0)
-                            {
-                                if (!CostumeList.TryGetValue(CostumeShape / 10 + AssassinOffSet + FemaleOffSet, out file))
-                                {
-                                    file = LibraryFile.WM_HumA;
-                                    ArmourShape = 0;
-                                }
-                            }
-
-                            CEnvir.LibraryList.TryGetValue(file, out BodyLibrary);
+                            UpdateBodyLibrary(AssassinOffSet + FemaleOffSet, LibraryFile.WM_HumA);
                             CEnvir.LibraryList.TryGetValue(LibraryFile.WM_HairA, out HairLibrary);
 
                             if (!HelmetList.TryGetValue(((HelmetShape - 1) / 10) + AssassinOffSet + FemaleOffSet, out file)) file = LibraryFile.None;
