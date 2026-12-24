@@ -204,6 +204,47 @@ vec4 FillShadowHatch(vec2 uv)
     }
 }
 
+// Interpolate premultiplied texels. Clamp at the map boundary, including
+// the half-texel margin around the first and last source pixel centres.
+vec4 UpscaleTexture(vec2 uv, vec2 size, float mode, vec4 bounds, bool straightAlpha)
+{
+    // Keep every tap within this sprite, even on a shared atlas page.
+    vec2 lower = max(round(bounds.xy * size), vec2(0.0, 0.0));
+    vec2 upper = min(round(bounds.zw * size), size) - 1.0;
+    vec2 p = clamp(uv * size - 0.5, lower, upper);
+    ivec2 lo = ivec2(p);
+    ivec2 hi = min(lo + 1, ivec2(upper));
+    vec2 t = fract(p);
+    vec4 a = texelFetch(uTexture, ivec2(lo), 0);
+    vec4 b = texelFetch(uTexture, ivec2(hi.x, lo.y), 0);
+    vec4 c = texelFetch(uTexture, ivec2(lo.x, hi.y), 0);
+    vec4 d = texelFetch(uTexture, ivec2(hi), 0);
+
+    if (straightAlpha)
+    {
+        a.rgb *= a.a;
+        b.rgb *= b.a;
+        c.rgb *= c.a;
+        d.rgb *= d.a;
+    }
+
+    // Narrow the transition without ringing or overshooting local colours.
+    if (mode >= 2.0)
+        t = mix(t, t * t * (3.0 - 2.0 * t), 0.75);
+    vec4 baseColour = mix(mix(a, b, t.x), mix(c, d, t.x), t.y);
+    if (mode < 3.0)
+        return baseColour;
+
+    // Prefer the triangle split along the more consistent diagonal.
+    // Fade to the separable filter on low contrast or ambiguous detail.
+    float ad = dot(a - d, a - d);
+    float bc = dot(b - c, b - c);
+    float confidence = abs(ad - bc) / (ad + bc + 0.015);
+    float alongAD = min(t.x, t.y) - t.x * t.y;
+    float alongBC = max(t.x + t.y - 1.0, 0.0) - t.x * t.y;
+    return baseColour + (a + d - b - c) * (ad < bc ? alongAD : alongBC) * confidence;
+}
+
 void main()
 {
     int effectMode = int(pushConstants.uEffect.x + 0.5);
@@ -274,7 +315,19 @@ void main()
         return;
     }
 
-    vec4 texel = effectMode == 4 ? FillShadowHatch(vTexCoord) : texture(uTexture, vTexCoord);
+    if (effectMode == 7)
+    {
+        vec4 ui = UpscaleTexture(vTexCoord, pushConstants.uEffect.zw, pushConstants.uEffect.y,
+                                 vSource, pushConstants.uTint.x > 0.5);
+        outColour = vec4(ui.rgb * vColour.rgb * vColour.a, ui.a * vColour.a);
+        return;
+    }
+
+    vec4 texel;
+    if (effectMode == 5 && pushConstants.uEffect.y > 0.0)
+        texel = UpscaleTexture(vTexCoord, pushConstants.uEffect.zw, pushConstants.uEffect.y, vec4(0, 0, 1, 1), false);
+    else
+        texel = effectMode == 4 ? FillShadowHatch(vTexCoord) : texture(uTexture, vTexCoord);
     float sourceAlpha = pushConstants.uTint.x > 0.5 ? texel.a : 1.0;
 
     if (effectMode == 5)

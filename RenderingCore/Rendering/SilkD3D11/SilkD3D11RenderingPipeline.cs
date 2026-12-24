@@ -788,6 +788,10 @@ namespace Shared.Rendering.SilkD3D11
             SpriteEffect? effect = RenderingPipelineManager.DrawingPremultipliedTexture
                 ? new SpriteEffect(SpriteEffectMode.PremultipliedCache, 0, resource.Size, Vector4.Zero, null)
                 : null;
+            TextureUpscaleMode upscale = RenderingPipelineManager.GetUIUpscaling(source);
+            if (upscale != TextureUpscaleMode.Original)
+                effect = new SpriteEffect(SpriteEffectMode.UIUpscale, (float)upscale, resource.Size, Vector4.Zero, null);
+
             RenderingPipelineManager.SpriteShaderEffectRequest? request = RenderingPipelineManager.GetSpriteShaderEffect();
             if (request.HasValue)
             {
@@ -815,7 +819,7 @@ namespace Shared.Rendering.SilkD3D11
                         RenderingPipelineManager.ColourGradeEffectSettings grade = request.Value.ColourGrade;
                         effect = new SpriteEffect(
                             SpriteEffectMode.ColourGrade,
-                            0F,
+                            (float)grade.Upscale,
                             resource.Size,
                             new Vector4(grade.Exposure, grade.Contrast, grade.Saturation, grade.TintStrength),
                             null,
@@ -1013,7 +1017,7 @@ namespace Shared.Rendering.SilkD3D11
                 return false;
 
             return first.Value.Mode == SpriteEffectMode.Grayscale ||
-                   (first.Value.Mode == SpriteEffectMode.SolidShadowFill &&
+                   ((first.Value.Mode == SpriteEffectMode.SolidShadowFill || first.Value.Mode == SpriteEffectMode.UIUpscale) &&
                     Math.Abs(first.Value.Amount - next.Value.Amount) <= float.Epsilon);
         }
 
@@ -1694,7 +1698,7 @@ namespace Shared.Rendering.SilkD3D11
                 SpriteEffectMode.Outline => _outlinePixelShader,
                 SpriteEffectMode.DropShadow => _dropShadowPixelShader,
                 SpriteEffectMode.SolidShadowFill => _solidShadowFillPixelShader,
-                SpriteEffectMode.ColourGrade => _colourGradePixelShader,
+                SpriteEffectMode.ColourGrade or SpriteEffectMode.UIUpscale => _colourGradePixelShader,
                 _ => _pixelShader
             };
         }

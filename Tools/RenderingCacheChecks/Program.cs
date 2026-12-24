@@ -22,14 +22,21 @@ internal static class Program
         string backend = args.Contains("--vulkan") || scratchCheck ? RenderingPipelineIds.SilkVulkan : RenderingPipelineIds.SilkDXD3D11;
         foreach (float windowScale in new[] { 1F, 1.25F, 1.5F, 1.75F, 2F })
         {
-            using Form form = new() { ShowInTaskbar = false, ClientSize = new Size(1024, 768) };
+            bool test4K = args.Contains("--upscaling") && args.Contains("--4k") && windowScale == 2F;
+            Size scene = test4K ? new Size(1920, 1080) : new Size(1024, 768);
+            using Form form = new() { ShowInTaskbar = false, ClientSize = scene };
             Exception renderError = null;
             var settings = new RenderingHostSettings
             {
-                GameSize = new Size(1024, 768), GetActiveSceneSize = () => new Size(1024, 768),
+                GameSize = scene, GetActiveSceneSize = () => scene, Borderless = test4K,
                 GetMonitorScale = _ => windowScale, VSync = false, SaveException = ex => renderError = ex
             };
             using var session = R.CreateSession(backend, new RenderingPipelineContext(form, settings));
+            if (args.Contains("--upscaling"))
+            {
+                CheckUpscaling(backend, windowScale, scene, settings);
+                continue;
+            }
             if (args.Contains("--lines"))
             {
                 CheckDiagonalLines(backend, windowScale);
@@ -154,6 +161,57 @@ internal static class Program
         }
         Console.WriteLine($"Failures={_failures}");
         return _failures == 0 ? 0 : 1;
+    }
+
+    private static void CheckUpscaling(string backend, float scale, Size scene, RenderingHostSettings settings)
+    {
+        // An isolated white corner gives a strong black diagonal through the centre.
+        var tile = R.CreateTexture(new Size(2, 2), RenderTextureFormat.A8R8G8B8, RenderTextureUsage.None, RenderTexturePool.Managed);
+        try
+        {
+            using (TextureLock data = R.LockTexture(tile, TextureLockMode.Discard))
+            {
+                Marshal.Copy(new[] { -1, Color.Black.ToArgb() }, 0, data.DataPointer, 2);
+                Marshal.Copy(new[] { Color.Black.ToArgb(), Color.Black.ToArgb() }, 0, data.DataPointer + data.Pitch, 2);
+            }
+            foreach (var mode in Enum.GetValues<TextureUpscaleMode>())
+            {
+                settings.GetUIUpscaling = () => mode;
+                byte[] pixels = null;
+                if (!R.RenderFrame(() =>
+                {
+                    R.Clear(RenderClearFlags.Target, Color.Black, 0, 0);
+                    R.EnableColourGradeEffect(0, 1, 1, Color.White, 0, mode);
+                    try { R.DrawTexture(tile, new Rectangle(0, 0, 2, 2), new RectangleF(0, 0, 2, 2), Color.White); }
+                    finally { R.DisableSpriteShaderEffect(); }
+                    R.PushUIScale(1);
+                    try
+                    {
+                        R.DrawTexture(tile, new Rectangle(0, 0, 2, 2), new RectangleF(4, 0, 2, 2), Color.White);
+                        // A neighbouring white pixel must never leak into the black column.
+                        R.DrawTexture(tile, new Rectangle(1, 0, 1, 2), new RectangleF(8, 0, 1, 2), Color.White);
+                    }
+                    finally { R.PopUIScale(); }
+                    if (backend == RenderingPipelineIds.SilkDXD3D11) pixels = ReadBackBuffer();
+                })) throw new Exception("Upscaling draw failed");
+                Size size = R.GetBackBufferSize();
+                if (size.Width != scene.Width * scale || size.Height != scene.Height * scale)
+                    throw new Exception($"Unexpected backbuffer {size} at {scale}x");
+                if (pixels == null) continue;
+                int sample = pixels[4 * (size.Width + 1)];
+                Console.WriteLine($"{backend} {size} {mode} corner={pixels[0]} interior={sample}");
+                int ui = pixels[4 * (size.Width + (int)(4 * scale) + 1)];
+                if (Math.Abs(ui - sample) > 2 || mode != TextureUpscaleMode.Original && pixels[4 * (int)(8 * scale)] > 1)
+                    throw new Exception($"Unexpected UI or atlas sample {ui} for {mode} at {scale}x");
+                if (pixels[0] < 254)
+                    throw new Exception("Unexpected corner or scale");
+                if (scale == 1 && sample != 0 ||
+                    scale == 1.5F && mode == TextureUpscaleMode.Enhanced && sample > 2 ||
+                    scale == 2 && Math.Abs(sample - new[] { 255, 143, 172, 163 }[(int)mode]) > 2)
+                    throw new Exception($"Unexpected {mode} sample at {scale}x");
+            }
+        }
+        finally { R.ReleaseTexture(tile); }
     }
 
     private static void CheckDiagonalLines(string backend, float windowScale)

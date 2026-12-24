@@ -8,6 +8,7 @@ namespace Shared.Rendering
         DropShadow = 3,
         SolidShadowFill = 4,
         ColourGrade = 5,
-        PremultipliedCache = 6
+        PremultipliedCache = 6,
+        UIUpscale = 7
     }
 }

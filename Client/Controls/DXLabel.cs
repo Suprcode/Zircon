@@ -31,6 +31,14 @@ namespace Client.Controls
                 tempSize.Height = Math.Max(tempSize.Height, (int)Math.Ceiling(rasterSize.Height / scale));
             }
 
+            if (Config.HighQualityFonts)
+            {
+                using Font pixels = RenderingPipelineManager.CreatePixelFont(font, scale);
+                Size measured = DirectWriteLabel.Measure(text, pixels, 65535, TextFormatFlags.Default);
+                tempSize.Width = Math.Max(tempSize.Width, (int)Math.Ceiling(measured.Width / scale));
+                tempSize.Height = Math.Max(tempSize.Height, (int)Math.Ceiling(measured.Height / scale));
+            }
+
             if (outline && tempSize.Width > 0 && tempSize.Height > 0)
             {
                 tempSize.Width += 2;
@@ -55,6 +63,15 @@ namespace Client.Controls
                 // wrap earlier and incorrectly reserve an empty extra line.
                 tempSize = new Size((int)Math.Ceiling(rasterSize.Width / scale),
                     (int)Math.Ceiling(rasterSize.Height / scale));
+            }
+
+            if (Config.HighQualityFonts)
+            {
+                using Font pixels = RenderingPipelineManager.CreatePixelFont(label.Font, scale);
+                int available = (int)Math.Ceiling(width * scale) - (label.Outline ? 2 * OutlineRadius(scale) : 0);
+                Size measured = DirectWriteLabel.Measure(label.Text, pixels, available, label.DrawFormat);
+                if (!measured.IsEmpty)
+                    tempSize = new Size((int)Math.Ceiling(measured.Width / scale), (int)Math.Ceiling(measured.Height / scale));
             }
 
             if (label.Outline && tempSize.Width > 0 && tempSize.Height > 0)
@@ -152,6 +169,18 @@ namespace Client.Controls
             }
         }
         private Font _Font;
+        private string _configuredFamily = Config.FontName;
+
+        internal void RefreshFontFamily()
+        {
+            if (_configuredFamily == Config.FontName || Font == null) return;
+            bool usesDefault = string.Equals(Font.Name, _configuredFamily, StringComparison.OrdinalIgnoreCase);
+            _configuredFamily = Config.FontName;
+            if (!usesDefault) return;
+            var previous = Font;
+            Font = new Font(Config.FontName, previous.Size, previous.Style, previous.Unit,
+                previous.GdiCharSet, previous.GdiVerticalFont);
+        }
         public event EventHandler<EventArgs> FontChanged;
         public virtual void OnFontChanged(Font oValue, Font nValue)
         {
@@ -477,6 +506,9 @@ namespace Client.Controls
 
         private RenderTexture _labelTextureHandle;
         private float _rasterScale;
+        private bool _highQuality, _thin;
+        private static int OutlineRadius(float scale) =>
+            Config.ThinTextOutline ? 1 : Math.Max(1, (int)Math.Floor(scale));
         private float RasterScale => CEnvir.Target?.TextRasterScale ?? 1F;
 
         protected override void CreateTexture()
@@ -485,10 +517,12 @@ namespace Client.Controls
 
             // Auto-sized bounds must be measured for the same raster scale as the texture.
             // Reusing bounds measured at another fractional scale can clip hinted glyphs.
-            if (_rasterScale != textureScale && AutoSize)
+            if ((_rasterScale != textureScale || _highQuality != Config.HighQualityFonts) && AutoSize)
                 CreateSize();
 
             _rasterScale = textureScale;
+            _highQuality = Config.HighQualityFonts;
+            _thin = Config.ThinTextOutline;
             using Font rasterFont = RenderingPipelineManager.CreatePixelFont(Font, textureScale);
             int width = Math.Max(1, (int)Math.Ceiling(DisplayArea.Width * textureScale));
             int height = Math.Max(1, (int)Math.Ceiling(DisplayArea.Height * textureScale));
@@ -505,13 +539,23 @@ namespace Client.Controls
             }
 
             using (TextureLock textureLock = RenderingPipelineManager.LockTexture(_labelTextureHandle, TextureLockMode.Discard))
+            {
+                int radius = OutlineRadius(textureScale);
+                if (!_highQuality || !DirectWriteLabel.TryDraw(this, rasterFont, width, height, radius, textureLock))
+                    DrawOriginalText(textureLock, rasterFont, width, height, radius);
+            }
+            TextureValid = true;
+            ExpireTime = CEnvir.Now + Config.CacheDuration;
+        }
+
+        private void DrawOriginalText(TextureLock textureLock, Font rasterFont, int width, int height, int outlineOffset)
+        {
             using (Bitmap image = new Bitmap(width, height, textureLock.Pitch, PixelFormat.Format32bppArgb, textureLock.DataPointer))
             using (Graphics graphics = Graphics.FromImage(image))
             {
                 RenderingPipelineManager.ConfigureGraphics(graphics);
                 graphics.Clear(SeparateBackground ? Color.Transparent : BackColour);
 
-                int outlineOffset = Math.Max(1, (int)Math.Floor(textureScale));
                 int outlineFarOffset = outlineOffset * 2;
 
                 if (Gradient)
@@ -551,8 +595,6 @@ namespace Client.Controls
                     TextRenderer.DrawText(graphics, Text, rasterFont, bounds, ForeColour, format);
                 }
             }
-            TextureValid = true;
-            ExpireTime = CEnvir.Now + Config.CacheDuration;
         }
 
         private void DrawGradientText(Graphics graphics, int width, int height, int outlineOffset, int outlineFarOffset, Font rasterFont)
@@ -647,7 +689,8 @@ namespace Client.Controls
                 return;
             }
 
-            if (!TextureValid || _rasterScale != RasterScale)
+            RefreshFontFamily();
+            if (!TextureValid || _rasterScale != RasterScale || _highQuality != Config.HighQualityFonts || _thin != Config.ThinTextOutline)
             {
                 CreateTexture();
             }
@@ -704,7 +747,8 @@ namespace Client.Controls
         {
             if (!DrawTexture) return;
 
-            if (!TextureValid)
+            RefreshFontFamily();
+            if (!TextureValid || _rasterScale != RasterScale || _highQuality != Config.HighQualityFonts || _thin != Config.ThinTextOutline)
                 CreateTexture();
 
             if (!ControlTexture.IsValid || TextureSize.Width <= 0 || TextureSize.Height <= 0)
