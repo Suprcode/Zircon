@@ -14,10 +14,6 @@
     <PackageReference Include="Silk.NET.Vulkan.Extensions.KHR" Version="2.23.0" />
   </ItemGroup>
   <ItemGroup>
-    <Compile Remove="Rendering\SharpDXD3D9\**\*.cs" />
-    <Compile Remove="Rendering\SharpDXD3D11\**\*.cs" />
-  </ItemGroup>
-  <ItemGroup>
     <None Update="Rendering\SilkD3D11\Shaders\DropShadowD3D11.hlsl" CopyToOutputDirectory="PreserveNewest" />
     <None Update="Rendering\SilkD3D11\Shaders\GrayscaleD3D11.hlsl" CopyToOutputDirectory="PreserveNewest" />
     <None Update="Rendering\SilkD3D11\Shaders\ColourGradeD3D11.hlsl" CopyToOutputDirectory="PreserveNewest" />

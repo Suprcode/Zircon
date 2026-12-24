@@ -49,9 +49,8 @@
     <Content Include="Zircon.ico" />
   </ItemGroup>
   <ItemGroup>
-    <PackageReference Include="SharpDX" Version="4.2.0" />
-    <PackageReference Include="SharpDX.Direct2D1" Version="4.2.0" />
-    <PackageReference Include="SharpDX.DirectSound" Version="4.2.0" />
+    <PackageReference Include="Vortice.Direct2D1" Version="3.9.0" />
+    <PackageReference Include="Vortice.DirectSound" Version="3.9.0" />
     <PackageReference Include="NAudio" Version="2.2.1" />
     <PackageReference Include="NAudio.Vorbis" Version="1.5.0" />
     <PackageReference Include="NVorbis" Version="0.10.5" />

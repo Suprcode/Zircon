@@ -3,19 +3,22 @@ using System.Drawing;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using System.Windows.Forms;
-using SharpDX.Mathematics.Interop;
-using D2D = SharpDX.Direct2D1;
-using DW = SharpDX.DirectWrite;
-using WIC = SharpDX.WIC;
+using System.Numerics;
+using Vortice.Mathematics;
+using Color = System.Drawing.Color;
+using Size = System.Drawing.Size;
+using D2D = Vortice.Direct2D1;
+using DW = Vortice.DirectWrite;
+using WIC = Vortice.WIC;
 
 namespace Client.Controls
 {
     // Labels are built on the UI thread. Share only device-independent factories.
     internal static class DirectWriteLabel
     {
-        private static DW.Factory write;
-        private static D2D.Factory draw;
-        private static WIC.ImagingFactory imaging;
+        private static DW.IDWriteFactory write;
+        private static D2D.ID2D1Factory draw;
+        private static WIC.IWICImagingFactory imaging;
         private static bool unavailable;
 
         // Only the first two fields of the 60-byte Win32 TEXTMETRICW are needed.
@@ -74,13 +77,13 @@ namespace Client.Controls
             write = null;
         }
 
-        private static RawColor4 Colour(Color c) =>
+        private static Color4 Colour(Color c) =>
             new(c.R / 255F, c.G / 255F, c.B / 255F, c.A / 255F);
 
-        private static DW.TextLayout Layout(string text, Font font, float width, float height, TextFormatFlags flags)
+        private static DW.IDWriteTextLayout Layout(string text, Font font, float width, float height, TextFormatFlags flags)
         {
-            write ??= new DW.Factory();
-            using var format = new DW.TextFormat(write, font.Name,
+            write ??= DW.DWrite.DWriteCreateFactory<DW.IDWriteFactory>();
+            using var format = write.CreateTextFormat(font.Name,
                 font.Bold ? DW.FontWeight.Bold : DW.FontWeight.Normal,
                 font.Italic ? DW.FontStyle.Italic : DW.FontStyle.Normal, DW.FontStretch.Normal, font.Size);
             format.WordWrapping = flags.HasFlag(TextFormatFlags.WordBreak) && !flags.HasFlag(TextFormatFlags.SingleLine)
@@ -92,11 +95,11 @@ namespace Client.Controls
                 format.SetLineSpacing(DW.LineSpacingMethod.Uniform, metrics.Height, metrics.Ascent);
             if ((flags & (TextFormatFlags.WordEllipsis | TextFormatFlags.EndEllipsis)) != 0)
             {
-                using var ellipsis = new DW.EllipsisTrimming(write, format);
+                using var ellipsis = write.CreateEllipsisTrimmingSign(format);
                 format.SetTrimming(new DW.Trimming { Granularity = DW.TrimmingGranularity.Character }, ellipsis);
             }
-            var layout = new DW.TextLayout(write, text, format, Math.Max(1, width), Math.Max(1, height));
-            var range = new DW.TextRange(0, text.Length);
+            var layout = write.CreateTextLayout(text, format, Math.Max(1, width), Math.Max(1, height));
+            var range = new DW.TextRange(0, (uint)text.Length);
             if (font.Underline) layout.SetUnderline(true, range);
             if (font.Strikeout) layout.SetStrikethrough(true, range);
             return layout;
@@ -118,7 +121,7 @@ namespace Client.Controls
                 return new Size((int)Math.Ceiling(metrics.WidthIncludingTrailingWhitespace) + 2 * padding,
                     (int)Math.Ceiling(metrics.Height));
             }
-            catch (SharpDX.SharpDXException) { return Size.Empty; }
+            catch (SharpGen.Runtime.SharpGenException) { return Size.Empty; }
         }
 
         internal static bool TryDraw(DXLabel label, Font font, int width, int height, int radius, TextureLock target)
@@ -126,8 +129,8 @@ namespace Client.Controls
             if (unavailable || string.IsNullOrEmpty(label.Text)) return false;
             try
             {
-                draw ??= new D2D.Factory();
-                imaging ??= new WIC.ImagingFactory();
+                draw ??= D2D.D2D1.D2D1CreateFactory<D2D.ID2D1Factory>();
+                imaging ??= new WIC.IWICImagingFactory();
                 int inset = label.Outline ? radius : 0;
                 var flags = label.DrawFormat;
                 if (label.AlignRight)
@@ -159,36 +162,36 @@ namespace Client.Controls
                     int spare = contentWidth - (int)Math.Ceiling(layout.Metrics.WidthIncludingTrailingWhitespace);
                     left = inset + Math.Max(padding, spare / 2);
                 }
-                using var bitmap = new WIC.Bitmap(imaging, width, height, WIC.PixelFormat.Format32bppPBGRA,
+                using var bitmap = imaging.CreateBitmap((uint)width, (uint)height, WIC.PixelFormat.Format32bppPBGRA,
                     WIC.BitmapCreateCacheOption.CacheOnLoad);
-                var properties = new D2D.RenderTargetProperties(new D2D.PixelFormat(
-                    SharpDX.DXGI.Format.B8G8R8A8_UNorm, D2D.AlphaMode.Premultiplied));
-                using var canvas = new D2D.WicRenderTarget(draw, bitmap, properties);
-                canvas.DotsPerInch = new SharpDX.Size2F(96, 96);
+                var properties = new D2D.RenderTargetProperties(new Vortice.DCommon.PixelFormat(
+                    Vortice.DXGI.Format.B8G8R8A8_UNorm, Vortice.DCommon.AlphaMode.Premultiplied));
+                using var canvas = draw.CreateWicBitmapRenderTarget(bitmap, properties);
+                canvas.SetDpi(96, 96);
                 canvas.TextAntialiasMode = D2D.TextAntialiasMode.Grayscale;
-                using var brush = new D2D.SolidColorBrush(canvas, Colour(label.OutlineColour));
+                using var brush = canvas.CreateSolidColorBrush(Colour(label.OutlineColour));
                 canvas.BeginDraw();
                 canvas.Clear(Colour(label.SeparateBackground ? Color.Transparent : label.BackColour));
                 if (label.Outline)
                 {
-                    canvas.DrawTextLayout(new RawVector2(left - inset, top), layout, brush);
-                    canvas.DrawTextLayout(new RawVector2(left + inset, top), layout, brush);
-                    canvas.DrawTextLayout(new RawVector2(left, top - inset), layout, brush);
-                    canvas.DrawTextLayout(new RawVector2(left, top + inset), layout, brush);
+                    canvas.DrawTextLayout(new Vector2(left - inset, top), layout, brush);
+                    canvas.DrawTextLayout(new Vector2(left + inset, top), layout, brush);
+                    canvas.DrawTextLayout(new Vector2(left, top - inset), layout, brush);
+                    canvas.DrawTextLayout(new Vector2(left, top + inset), layout, brush);
                 }
-                var origin = new RawVector2(left, top);
+                var origin = new Vector2(left, top);
                 if (label.Gradient)
                 {
                     Color topColour = label.GradientTopColour.IsEmpty ? label.ForeColour : label.GradientTopColour;
                     Color bottom = label.GradientBottomColour.IsEmpty ? label.ForeColour : label.GradientBottomColour;
-                    using var stops = new D2D.GradientStopCollection(canvas, new[]
+                    using var stops = canvas.CreateGradientStopCollection(new[]
                     {
                         new D2D.GradientStop { Position = 0, Color = Colour(topColour) },
                         new D2D.GradientStop { Position = 1, Color = Colour(bottom) }
                     });
-                    using var gradient = new D2D.LinearGradientBrush(canvas, new D2D.LinearGradientBrushProperties
+                    using var gradient = canvas.CreateLinearGradientBrush(new D2D.LinearGradientBrushProperties
                     {
-                        StartPoint = origin, EndPoint = new RawVector2(left, height)
+                        StartPoint = origin, EndPoint = new Vector2(left, height)
                     }, stops);
                     canvas.DrawTextLayout(origin, layout, gradient);
                 }
@@ -197,15 +200,15 @@ namespace Client.Controls
                     brush.Color = Colour(label.ForeColour);
                     canvas.DrawTextLayout(origin, layout, brush);
                 }
-                canvas.EndDraw();
+                canvas.EndDraw().CheckError();
 
                 // Both client upload paths take straight BGRA, including transparent glyph edges.
-                using var converter = new WIC.FormatConverter(imaging);
-                converter.Initialize(bitmap, WIC.PixelFormat.Format32bppBGRA);
-                converter.CopyPixels(target.Pitch, new SharpDX.DataPointer(target.DataPointer, target.Pitch * height));
+                using var converter = imaging.CreateFormatConverter();
+                converter.Initialize(bitmap, WIC.PixelFormat.Format32bppBGRA).CheckError();
+                converter.CopyPixels((uint)target.Pitch, checked((uint)(target.Pitch * height)), target.DataPointer);
                 return true;
             }
-            catch (SharpDX.SharpDXException ex)
+            catch (SharpGen.Runtime.SharpGenException ex)
             {
                 System.Diagnostics.Trace.TraceWarning("DirectWrite label fallback: " + ex.Message);
                 unavailable = true;
