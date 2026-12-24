@@ -92,6 +92,18 @@ namespace Client.Controls
             }
         }
         private Font _Font;
+        private string _configuredFamily = Config.FontName;
+
+        internal void RefreshFontFamily()
+        {
+            if (_configuredFamily == Config.FontName || Font == null) return;
+            bool usesDefault = string.Equals(Font.Name, _configuredFamily, StringComparison.OrdinalIgnoreCase);
+            _configuredFamily = Config.FontName;
+            if (!usesDefault) return;
+            var previous = Font;
+            Font = new Font(Config.FontName, previous.Size, previous.Style, previous.Unit,
+                previous.GdiCharSet, previous.GdiVerticalFont);
+        }
         public event EventHandler<EventArgs> FontChanged;
         public virtual void OnFontChanged(Font oValue, Font nValue)
         {

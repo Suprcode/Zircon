@@ -72,6 +72,7 @@ namespace Client
 
             CEnvir.Session?.Save(true);
             CEnvir.Unload();
+            DirectWriteLabel.Shutdown();
             RenderingPipelineManager.Shutdown();
             DXSoundManager.Unload();
         }
@@ -93,6 +94,7 @@ namespace Client
                 },
                 GetActiveSceneSize = () => DXControl.ActiveScene?.Size ?? Config.GameSize,
                 GetWindowScale = () => CEnvir.Target?.WindowScale ?? 1F,
+                GetUIUpscaling = () => (TextureUpscaleMode)Config.UITextureUpscaling,
                 GetUIScale = () => CEnvir.Target?.UIScale ?? 1F,
                 GetTextRasterScale = () => CEnvir.Target?.TextRasterScale ?? 1F,
                 GetMonitorScale = TargetForm.GetMonitorScale,
@@ -150,6 +152,8 @@ namespace Client
             if (skipWorld && control is MapControl)
                 return;
 
+            if (control is DXLabel label) label.RefreshFontFamily();
+            if (control is DXTextBox textBox) textBox.RefreshFontFamily();
             control.DisposeTexture();
 
             foreach (DXControl child in control.Controls.ToArray())

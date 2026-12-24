@@ -213,6 +213,18 @@ namespace Client.Envir.Translations
         public abstract string CommonControlConfigWindowUITabLogChatLabel { get; set; }
         public abstract string CommonControlConfigWindowGraphicsTabDrawEffectsLabel { get; set; }
         public abstract string CommonControlConfigWindowGraphicsTabDrawWeatherLabel { get; set; }
+        public abstract string CommonControlConfigWindowGraphicsTabUIUpscaling { get; set; }
+        public abstract string CommonControlConfigWindowGraphicsTabFontRendering { get; set; }
+        public abstract string CommonControlConfigWindowGraphicsTabHighQuality { get; set; }
+        public abstract string CommonControlConfigWindowGraphicsTabFontFamily { get; set; }
+        public abstract string CommonControlConfigWindowGraphicsTabTextOutline { get; set; }
+        public abstract string CommonControlConfigWindowGraphicsTabThin { get; set; }
+        public abstract string CommonControlConfigWindowGraphicsTabStandard { get; set; }
+        public abstract string CommonControlConfigWindowGraphicsTabTextureUpscalingLabel { get; set; }
+        public abstract string CommonControlConfigWindowGraphicsTabUpscaleOriginal { get; set; }
+        public abstract string CommonControlConfigWindowGraphicsTabUpscaleSmooth { get; set; }
+        public abstract string CommonControlConfigWindowGraphicsTabUpscaleSharp { get; set; }
+        public abstract string CommonControlConfigWindowGraphicsTabUpscaleEnhanced { get; set; }
         public abstract string CommonControlConfigWindowGraphicsTabColourGradingLabel { get; set; }
         public abstract string CommonControlConfigWindowGameTabShowTargetOutlineLabel { get; set; }
         public abstract string CommonControlConfigWindowGameTabObservableLabel { get; set; }

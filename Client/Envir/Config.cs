@@ -33,12 +33,16 @@ namespace Client.Envir
         public static string DefaultMonitor { get; set; } = string.Empty;
         // Zero follows the current monitor DPI.
         public static int WindowScalePercent { get; set; } = 0;
+        public static int TextureUpscaling { get; set; } = (int)TextureUpscaleMode.Enhanced;
+        public static int UITextureUpscaling { get; set; } = (int)TextureUpscaleMode.Enhanced;
+        public static bool HighQualityFonts { get; set; } = true;
+        public static bool ThinTextOutline { get; set; } = true;
         public static int UIScalePercent { get; set; } = 100;
         public static string RenderingPipeline { get; set; } = RenderingPipelineIds.SilkDXD3D11;
         public static bool UseZlAtlasPages { get; set; } = true;
         public static bool UseD3D11SpriteBatch { get; set; } = false;
         public static TimeSpan CacheDuration { get; set; } = TimeSpan.FromMinutes(30);
-        public static string FontName { get; set; } = "Microsoft Sans Serif";
+        public static string FontName { get; set; } = "Segoe UI";
         public static string MapPath { get; set; } = @".\Map\";
         public static bool ClipMouse { get; set; } = false;
         public static bool DebugLabel { get; set; } = false;

@@ -1167,13 +1167,15 @@ namespace Shared.Rendering.SilkVulkan
                         Vector4 gradeSettings = new Vector4(grade.Exposure, grade.Contrast, grade.Saturation, grade.TintStrength);
                         Vector4 gradeTint = ToColourVector(grade.Tint);
                         DrawSpriteImmediate(resource, blendMode, GetBlendConstantRate(blendMode), p0, p1, p2, p3, u0, u1, v0, v1, vertexColour,
-                            CreateTexturePushConstants(SpriteEffectMode.ColourGrade, gradeSettings, gradeTint, 0F, 0F), forcePointSampling);
+                            CreateTexturePushConstants(SpriteEffectMode.ColourGrade, gradeSettings, gradeTint, (float)grade.Upscale, resource.Size), forcePointSampling);
                         return;
                 }
             }
 
+            TextureUpscaleMode upscale = RenderingPipelineManager.GetUIUpscaling(sourceRectangle);
             QueueSprite(resource, blendMode, GetBlendConstantRate(blendMode), p0, p1, p2, p3, u0, u1, v0, v1, vertexColour,
-                forcePointSampling: forcePointSampling);
+                upscale == TextureUpscaleMode.Original ? SpriteEffectMode.None : SpriteEffectMode.UIUpscale,
+                (float)upscale, forcePointSampling);
         }
 
         private bool TryGetTexture(RenderTexture texture, out SilkVulkanTextureResource resource)

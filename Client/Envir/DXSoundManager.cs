@@ -1,6 +1,6 @@
 ﻿using Shared.Rendering;
 using Library;
-using SharpDX.DirectSound;
+using Vortice.DirectSound;
 using System;
 using System.Collections.Generic;
 
@@ -11,7 +11,7 @@ namespace Client.Envir
     {
         private const string SoundPath = @".\Sound\";
 
-        public static DirectSound Device;
+        public static IDirectSound Device;
         public static bool Error;
 
         #region SoundList
@@ -1061,12 +1061,14 @@ namespace Client.Envir
         {
             try
             {
-                Device = new DirectSound();
-                Device.SetCooperativeLevel(CEnvir.Target.Handle, CooperativeLevel.Normal);
+                Device = DSound.DirectSoundCreate();
+                Device.SetCooperativeLevel(CEnvir.Target.Handle, CooperativeLevel.Normal).CheckError();
                 AdjustVolume();
             }
             catch (Exception ex)
             {
+                Device?.Dispose();
+                Device = null;
                 CEnvir.SaveException(ex);
                 Error = true;
             }
@@ -1157,15 +1159,8 @@ namespace Client.Envir
                 sounds[i].DisposeSoundBuffer();
             }
 
-            if (Device != null)
-            {
-                if (!Device.IsDisposed)
-                {
-                    Device.Dispose();
-                }
-
-                Device = null;
-            }
+            Device?.Dispose();
+            Device = null;
         }
     }
 

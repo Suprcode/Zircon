@@ -1,11 +1,11 @@
 ﻿using Shared.Rendering;
-using SharpDX.DirectSound;
+using Vortice.DirectSound;
 using System;
 using System.Collections.Generic;
 using System.IO;
 using NAudioWave = NAudio.Wave;
 using NAudioVorbis = NAudio.Vorbis;
-using SharpDXMultimedia = SharpDX.Multimedia;
+using Multimedia = Vortice.Multimedia;
 
 namespace Client.Envir
 {
@@ -13,9 +13,9 @@ namespace Client.Envir
     {
         public string FileName { get; set; }
 
-        public List<SecondarySoundBuffer> BufferList = new List<SecondarySoundBuffer>();
+        public List<IDirectSoundBuffer> BufferList = new List<IDirectSoundBuffer>();
 
-        private SharpDXMultimedia.WaveFormat Format;
+        private Multimedia.WaveFormat Format;
         private byte[] RawData;
 
 
@@ -92,7 +92,7 @@ namespace Client.Envir
 
             for (int i = BufferList.Count - 1; i >= 0; i--)
             {
-                if (BufferList[i].IsDisposed)
+                if (BufferList[i].NativePointer == IntPtr.Zero)
                 {
                     BufferList.RemoveAt(i);
                     continue;
@@ -112,7 +112,7 @@ namespace Client.Envir
                 return;
             }
 
-            SecondarySoundBuffer buff = CreateBuffer();
+            IDirectSoundBuffer buff = CreateBuffer();
             buff.Play(0, PlayFlags.None);
         }
         public void Stop()
@@ -129,19 +129,18 @@ namespace Client.Envir
 
             for (int i = BufferList.Count - 1; i >= 0; i--)
             {
-                if (BufferList[i].IsDisposed)
+                if (BufferList[i].NativePointer == IntPtr.Zero)
                 {
                     BufferList.RemoveAt(i);
                     continue;
                 }
-                BufferList[i].CurrentPosition = 0;
+                BufferList[i].SetCurrentPosition(0);
                 BufferList[i].Stop();
             }
         }
 
-        private SecondarySoundBuffer CreateBuffer()
+        private IDirectSoundBuffer CreateBuffer()
         {
-            SecondarySoundBuffer buff;
             BufferFlags flags = BufferFlags.ControlVolume;
 
             if (Config.SoundInBackground)
@@ -156,14 +155,19 @@ namespace Client.Envir
                 Flags = flags
             };
 
-            BufferList.Add(buff = new SecondarySoundBuffer(DXSoundManager.Device, description)
+            var buffer = DXSoundManager.Device.CreateSoundBuffer(description, null);
+            try
             {
-                Volume = Volume
-            });
-
-            buff.Write(RawData, 0, LockFlags.EntireBuffer);
-
-            return buff;
+                buffer.SetVolume(Volume);
+                buffer.Write(RawData, 0, LockFlags.EntireBuffer);
+                BufferList.Add(buffer);
+                return buffer;
+            }
+            catch
+            {
+                buffer.Dispose();
+                throw;
+            }
         }
         public void DisposeSoundBuffer()
         {
@@ -171,7 +175,7 @@ namespace Client.Envir
 
             for (int i = BufferList.Count - 1; i >= 0; i--)
             {
-                if (!BufferList[i].IsDisposed)
+                if (BufferList[i].NativePointer != IntPtr.Zero)
                 {
                     BufferList[i].Dispose();
                 }
@@ -189,13 +193,13 @@ namespace Client.Envir
 
             for (int i = BufferList.Count - 1; i >= 0; i--)
             {
-                if (BufferList[i].IsDisposed)
+                if (BufferList[i].NativePointer == IntPtr.Zero)
                 {
                     BufferList.RemoveAt(i);
                     continue;
                 }
 
-                BufferList[i].Volume = Volume;
+                BufferList[i].SetVolume(Volume);
             }
         }
 
@@ -203,16 +207,16 @@ namespace Client.Envir
         {
             for (int i = BufferList.Count - 1; i >= 0; i--)
             {
-                SecondarySoundBuffer buffer = CreateBuffer();
+                IDirectSoundBuffer buffer = CreateBuffer();
 
-                buffer.CurrentPosition = GetCurrentPlayPosition(BufferList[0]);
+                buffer.SetCurrentPosition(GetCurrentPlayPosition(BufferList[0]));
 
                 if (IsBufferPlaying(BufferList[0]))
                 {
                     buffer.Play(0, Loop ? PlayFlags.Looping : PlayFlags.None);
                 }
 
-                if (!BufferList[0].IsDisposed)
+                if (BufferList[0].NativePointer != IntPtr.Zero)
                 {
                     BufferList[0].Dispose();
                 }
@@ -222,23 +226,23 @@ namespace Client.Envir
 
         }
 
-        private static bool IsBufferPlaying(SecondarySoundBuffer buffer)
+        private static bool IsBufferPlaying(IDirectSoundBuffer buffer)
         {
             return ((BufferStatus)buffer.Status).HasFlag(BufferStatus.Playing);
         }
 
-        private static int GetCurrentPlayPosition(SecondarySoundBuffer buffer)
+        private static int GetCurrentPlayPosition(IDirectSoundBuffer buffer)
         {
             buffer.GetCurrentPosition(out int playCursor, out _);
             return playCursor;
         }
 
-        private static SharpDXMultimedia.WaveFormat ConvertWaveFormat(global::NAudio.Wave.WaveFormat sourceFormat)
+        private static Multimedia.WaveFormat ConvertWaveFormat(global::NAudio.Wave.WaveFormat sourceFormat)
         {
-            if (!Enum.TryParse(sourceFormat.Encoding.ToString(), out SharpDXMultimedia.WaveFormatEncoding encoding))
-                encoding = SharpDXMultimedia.WaveFormatEncoding.Pcm;
+            if (!Enum.TryParse(sourceFormat.Encoding.ToString(), out Multimedia.WaveFormatEncoding encoding))
+                encoding = Multimedia.WaveFormatEncoding.Pcm;
 
-            return SharpDXMultimedia.WaveFormat.CreateCustomFormat(
+            return Multimedia.WaveFormat.CreateCustomFormat(
                 encoding,
                 sourceFormat.SampleRate,
                 sourceFormat.Channels,

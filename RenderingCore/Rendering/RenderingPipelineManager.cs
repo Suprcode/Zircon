@@ -48,6 +48,23 @@ namespace Shared.Rendering
         public static bool IsUIScaleActive => _uiScaleDepth > 0 && _uiScale > 1F &&
                                               (ReferenceEquals(_activePipeline?.GetCurrentSurface().NativeHandle, _uiScaleSurface) || IsUICacheSurface);
 
+        // A 100% UI can still be enlarged by the window. Only filter artwork
+        // during the UI pass, never the physical cache copy or DPI text.
+        internal static TextureUpscaleMode GetUIUpscaling(Rectangle source)
+        {
+            if (_uiScaleDepth == 0 || ForcePointSampling || _spriteShaderEffect.HasValue ||
+                (source.Width == 1 && source.Height == 1) ||
+                (!IsUICacheSurface && _activePipeline?.IsPresentationSurface != true))
+                return TextureUpscaleMode.Original;
+
+            var mode = Settings.GetUIUpscaling?.Invoke() ?? TextureUpscaleMode.Original;
+            if (mode < TextureUpscaleMode.Smooth || mode > TextureUpscaleMode.Enhanced)
+                return TextureUpscaleMode.Original;
+
+            SizeF pixel = GetBackBufferPixelSize();
+            return pixel.Width < 1F && pixel.Height < 1F ? mode : TextureUpscaleMode.Original;
+        }
+
         public static void PushUIScale(float scale, PointF origin = default)
         {
             if (_uiScaleDepth++ == 0)
@@ -799,7 +816,12 @@ namespace Shared.Rendering
 
         public static void EnableColourGradeEffect(float exposure, float contrast, float saturation, Color tint, float tintStrength)
         {
-            _spriteShaderEffect = new SpriteShaderEffectRequest(new ColourGradeEffectSettings(exposure, contrast, saturation, tint, tintStrength));
+            EnableColourGradeEffect(exposure, contrast, saturation, tint, tintStrength, TextureUpscaleMode.Original);
+        }
+
+        public static void EnableColourGradeEffect(float exposure, float contrast, float saturation, Color tint, float tintStrength, TextureUpscaleMode upscale)
+        {
+            _spriteShaderEffect = new SpriteShaderEffectRequest(new ColourGradeEffectSettings(exposure, contrast, saturation, tint, tintStrength, upscale));
         }
 
         public static void DisableSpriteShaderEffect()
@@ -1442,8 +1464,11 @@ namespace Shared.Rendering
             public Color Tint { get; }
             public float TintStrength { get; }
 
-            public ColourGradeEffectSettings(float exposure, float contrast, float saturation, Color tint, float tintStrength)
+            public TextureUpscaleMode Upscale { get; }
+
+            public ColourGradeEffectSettings(float exposure, float contrast, float saturation, Color tint, float tintStrength, TextureUpscaleMode upscale)
             {
+                Upscale = upscale;
                 Exposure = Math.Clamp(exposure, -2F, 2F);
                 Contrast = Math.Clamp(contrast, 0F, 2F);
                 Saturation = Math.Clamp(saturation, 0F, 2F);

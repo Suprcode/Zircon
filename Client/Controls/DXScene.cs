@@ -171,6 +171,15 @@ namespace Client.Controls
                 base.OnMouseWheel(e);
         }
 
+        public override void Draw()
+        {
+            // Login and selection are UI scenes. GameScene overrides Draw and
+            // establishes its own UI scope after presenting the world.
+            RenderingPipelineManager.PushUIScale(1F);
+            try { base.Draw(); }
+            finally { RenderingPipelineManager.PopUIScale(); }
+        }
+
         protected override void OnAfterDraw()
         {
             base.OnAfterDraw();

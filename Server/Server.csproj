@@ -32,9 +32,6 @@
     <NoWarn>1701;1702;CA1416</NoWarn>
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="SharpDX.DirectSound" Version="4.2.0" />
-  </ItemGroup>
-  <ItemGroup>
     <ProjectReference Include="..\LibraryCore\LibraryCore.csproj" />
     <ProjectReference Include="..\PluginCore\PluginCore.csproj" />
     <ProjectReference Include="..\ServerLibrary\ServerLibrary.csproj" />
