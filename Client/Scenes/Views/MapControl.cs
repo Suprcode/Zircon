@@ -1274,6 +1274,15 @@ namespace Client.Scenes.Views
 
             if (FishingState != FishingState.None || AutoCast)
             {
+                if (GameScene.Game.Equipment[(int)EquipmentSlot.Costume] != null)
+                {
+                    FishingState = FishingState.None;
+                    AutoCast = false;
+                    MapButtons &= ~MouseButtons.Left;
+                    GameScene.Game.ReceiveChat(CEnvir.Language.FishingRemoveCostume, MessageType.System);
+                    return;
+                }
+
                 if (CEnvir.Now > User.AttackTime)
                 {
                     if (FishingState == FishingState.Reel)

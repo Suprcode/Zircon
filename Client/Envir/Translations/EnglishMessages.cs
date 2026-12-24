@@ -81,6 +81,7 @@ namespace Client.Envir.Translations
         public override string GameSceneThrowTooFar { get; set; } = "Unable to throw {0}, Your target is too far.";
         public override string GameSceneHoldTooHeavy { get; set; } = "Unable to hold {0}, it is too heavy.";
         public override string GameSceneNeedFishingRod { get; set; } = "Unable to hold {0}, must be holding fishing rod.";
+        public override string FishingRemoveCostume { get; set; } = "Remove your costume before fishing.";
         public override string GameSceneWearTooHeavy { get; set; } = "Unable to wear {0}, it is too heavy.";
         public override string ChatLayoutLoaded { get; set; } = "Chat Layout Loaded";
         public override string ChatLayoutSaved { get; set; } = "Chat Layout Saved";

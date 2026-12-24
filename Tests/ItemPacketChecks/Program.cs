@@ -91,6 +91,23 @@ void Check(bool success, string name)
     checks++;
 }
 
+// Costume restrictions apply to direct requests and re-casts, independent of shape.
+var fisher = Player();
+var costume = Put(fisher, 0, Definition(ItemType.Costume, 1));
+fisher.Fishing = true;
+Check(!fisher.CanWearItem(costume, EquipmentSlot.Costume), "Cannot equip a costume during fishing");
+fisher.Inventory[0] = null;
+fisher.Equipment[(int)EquipmentSlot.Costume] = costume;
+foreach (int shape in new[] { 0, 7, 13, 17, 18 })
+{
+    costume.Info.Shape = shape;
+    fisher.Connection.SendList.Clear();
+    fisher.FishingCast(FishingState.Cast, MirDirection.Up, default);
+    Check(!fisher.Fishing && fisher.Connection.SendList.Any(p =>
+        p is Library.Network.ServerPackets.ObjectFishing { State: FishingState.Cancel }),
+        $"Fishing cancelled for costume shape {shape}");
+}
+
 // An oversized stack is normalized only when the whole split fits.
 var sortPlayer = Player();
 var bundle = Definition(ItemType.Bundle, 1);
