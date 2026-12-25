@@ -1603,7 +1603,7 @@ namespace Client.Scenes.Views
                 Label = { Text = "Special Repair" },
                 Checked = Config.SpecialRepair,
             };
-            SpecialCheckBox.Location = new Point(ClientArea.Right - 80 - SpecialCheckBox.Size.Width - 5, GoldLabel.Location.Y + GoldLabel.Size.Height + 7);
+            SpecialCheckBox.SetRightAlignedLocation(ClientArea.Right - 80 - 5, GoldLabel.Location.Y + GoldLabel.Size.Height + 7);
             SpecialCheckBox.CheckedChanged += (o, e) =>
             {
                 Config.SpecialRepair = SpecialCheckBox.Checked;
@@ -1628,7 +1628,7 @@ namespace Client.Scenes.Views
                 Label = { Text = "Use Guild Funds" },
                 Enabled = false,
             };
-            GuildCheckBox.Location = new Point(ClientArea.Right - 80 - GuildCheckBox.Size.Width - 5, GoldLabel.Location.Y + GoldLabel.Size.Height + SpecialCheckBox.Size.Height + 5 + 7);
+            GuildCheckBox.SetRightAlignedLocation(ClientArea.Right - 80 - 5, GoldLabel.Location.Y + GoldLabel.Size.Height + SpecialCheckBox.Size.Height + 5 + 7);
             GuildCheckBox.CheckedChanged += (o, e) => CalculateCost();
 
 
@@ -2057,16 +2057,16 @@ namespace Client.Scenes.Views
             PhantomCheckBox.MouseClick += (o, e) => RefineType = RefineType.Phantom;
 
 
-            DCCheckBox.Location = new Point(ClientArea.Right - DCCheckBox.Size.Width - 240, ClientArea.Y + 50);
-            SPCheckBox.Location = new Point(ClientArea.Right - SPCheckBox.Size.Width - 156, ClientArea.Y + 50);
+            DCCheckBox.SetRightAlignedLocation(ClientArea.Right - 240, ClientArea.Y + 50);
+            SPCheckBox.SetRightAlignedLocation(ClientArea.Right - 156, ClientArea.Y + 50);
 
-            FireCheckBox.Location = new Point(ClientArea.Right - FireCheckBox.Size.Width - 240, ClientArea.Y + 73);
-            IceCheckBox.Location = new Point(ClientArea.Right - IceCheckBox.Size.Width - 156, ClientArea.Y + 73);
-            LightningCheckBox.Location = new Point(ClientArea.Right - LightningCheckBox.Size.Width - 81, ClientArea.Y + 73);
-            WindCheckBox.Location = new Point(ClientArea.Right - WindCheckBox.Size.Width - 5, ClientArea.Y + 73);
-            HolyCheckBox.Location = new Point(ClientArea.Right - HolyCheckBox.Size.Width - 240, ClientArea.Y + 90);
-            DarkCheckBox.Location = new Point(ClientArea.Right - DarkCheckBox.Size.Width - 156, ClientArea.Y + 90);
-            PhantomCheckBox.Location = new Point(ClientArea.Right - PhantomCheckBox.Size.Width - 240, ClientArea.Y + 107);
+            FireCheckBox.SetRightAlignedLocation(ClientArea.Right - 240, ClientArea.Y + 73);
+            IceCheckBox.SetRightAlignedLocation(ClientArea.Right - 156, ClientArea.Y + 73);
+            LightningCheckBox.SetRightAlignedLocation(ClientArea.Right - 81, ClientArea.Y + 73);
+            WindCheckBox.SetRightAlignedLocation(ClientArea.Right - 5, ClientArea.Y + 73);
+            HolyCheckBox.SetRightAlignedLocation(ClientArea.Right - 240, ClientArea.Y + 90);
+            DarkCheckBox.SetRightAlignedLocation(ClientArea.Right - 156, ClientArea.Y + 90);
+            PhantomCheckBox.SetRightAlignedLocation(ClientArea.Right - 240, ClientArea.Y + 107);
 
             SubmitButton = new DXButton
             {
@@ -5940,16 +5940,16 @@ namespace Client.Scenes.Views
             PhantomCheckBox.MouseClick += (o, e) => RefineType = RefineType.Phantom;
 
 
-            DCCheckBox.Location = new Point(ClientArea.Right - DCCheckBox.Size.Width - 240, ClientArea.Y + 50);
-            SPCheckBox.Location = new Point(ClientArea.Right - SPCheckBox.Size.Width - 156, ClientArea.Y + 50);
+            DCCheckBox.SetRightAlignedLocation(ClientArea.Right - 240, ClientArea.Y + 50);
+            SPCheckBox.SetRightAlignedLocation(ClientArea.Right - 156, ClientArea.Y + 50);
 
-            FireCheckBox.Location = new Point(ClientArea.Right - FireCheckBox.Size.Width - 240, ClientArea.Y + 73);
-            IceCheckBox.Location = new Point(ClientArea.Right - IceCheckBox.Size.Width - 156, ClientArea.Y + 73);
-            LightningCheckBox.Location = new Point(ClientArea.Right - LightningCheckBox.Size.Width - 81, ClientArea.Y + 73);
-            WindCheckBox.Location = new Point(ClientArea.Right - WindCheckBox.Size.Width - 5, ClientArea.Y + 73);
-            HolyCheckBox.Location = new Point(ClientArea.Right - HolyCheckBox.Size.Width - 240, ClientArea.Y + 90);
-            DarkCheckBox.Location = new Point(ClientArea.Right - DarkCheckBox.Size.Width - 156, ClientArea.Y + 90);
-            PhantomCheckBox.Location = new Point(ClientArea.Right - PhantomCheckBox.Size.Width - 240, ClientArea.Y + 107);
+            FireCheckBox.SetRightAlignedLocation(ClientArea.Right - 240, ClientArea.Y + 73);
+            IceCheckBox.SetRightAlignedLocation(ClientArea.Right - 156, ClientArea.Y + 73);
+            LightningCheckBox.SetRightAlignedLocation(ClientArea.Right - 81, ClientArea.Y + 73);
+            WindCheckBox.SetRightAlignedLocation(ClientArea.Right - 5, ClientArea.Y + 73);
+            HolyCheckBox.SetRightAlignedLocation(ClientArea.Right - 240, ClientArea.Y + 90);
+            DarkCheckBox.SetRightAlignedLocation(ClientArea.Right - 156, ClientArea.Y + 90);
+            PhantomCheckBox.SetRightAlignedLocation(ClientArea.Right - 240, ClientArea.Y + 107);
 
             EvaluateButton = new DXButton
             {
@@ -6632,21 +6632,21 @@ namespace Client.Scenes.Views
             };
             AgilityCheckBox.MouseClick += (o, e) => RefineType = RefineType.Agility;
 
-            DCPercentCheckBox.Location = new Point(ClientArea.Right - DCPercentCheckBox.Size.Width - 280, ClientArea.Y + 5);
-            SPPercentCheckBox.Location = new Point(ClientArea.Right - SPPercentCheckBox.Size.Width - 186, ClientArea.Y + 5);
-            HealthPercentCheckBox.Location = new Point(ClientArea.Right - HealthPercentCheckBox.Size.Width - 101, ClientArea.Y + 5);
-            ManaPercentCheckBox.Location = new Point(ClientArea.Right - ManaPercentCheckBox.Size.Width - 15, ClientArea.Y + 5);
+            DCPercentCheckBox.SetRightAlignedLocation(ClientArea.Right - 280, ClientArea.Y + 5);
+            SPPercentCheckBox.SetRightAlignedLocation(ClientArea.Right - 186, ClientArea.Y + 5);
+            HealthPercentCheckBox.SetRightAlignedLocation(ClientArea.Right - 101, ClientArea.Y + 5);
+            ManaPercentCheckBox.SetRightAlignedLocation(ClientArea.Right - 15, ClientArea.Y + 5);
 
 
-            DCCheckBox.Location = new Point(ClientArea.Right - DCCheckBox.Size.Width - 280, ClientArea.Y + 22);
-            SPCheckBox.Location = new Point(ClientArea.Right - SPCheckBox.Size.Width - 186, ClientArea.Y + 22);
-            HealthCheckBox.Location = new Point(ClientArea.Right - HealthCheckBox.Size.Width - 101, ClientArea.Y + 22);
-            ManaCheckBox.Location = new Point(ClientArea.Right - ManaCheckBox.Size.Width - 15, ClientArea.Y + 22);
+            DCCheckBox.SetRightAlignedLocation(ClientArea.Right - 280, ClientArea.Y + 22);
+            SPCheckBox.SetRightAlignedLocation(ClientArea.Right - 186, ClientArea.Y + 22);
+            HealthCheckBox.SetRightAlignedLocation(ClientArea.Right - 101, ClientArea.Y + 22);
+            ManaCheckBox.SetRightAlignedLocation(ClientArea.Right - 15, ClientArea.Y + 22);
 
-            ACCheckBox.Location = new Point(ClientArea.Right - ACCheckBox.Size.Width - 280, ClientArea.Y + 39);
-            MRCheckBox.Location = new Point(ClientArea.Right - MRCheckBox.Size.Width - 186, ClientArea.Y + 39);
-            AccuracyCheckBox.Location = new Point(ClientArea.Right - AccuracyCheckBox.Size.Width - 101, ClientArea.Y + 39);
-            AgilityCheckBox.Location = new Point(ClientArea.Right - AgilityCheckBox.Size.Width - 15, ClientArea.Y + 39);
+            ACCheckBox.SetRightAlignedLocation(ClientArea.Right - 280, ClientArea.Y + 39);
+            MRCheckBox.SetRightAlignedLocation(ClientArea.Right - 186, ClientArea.Y + 39);
+            AccuracyCheckBox.SetRightAlignedLocation(ClientArea.Right - 101, ClientArea.Y + 39);
+            AgilityCheckBox.SetRightAlignedLocation(ClientArea.Right - 15, ClientArea.Y + 39);
 
 
             new DXLabel
@@ -6658,13 +6658,13 @@ namespace Client.Scenes.Views
             };
 
 
-            FireCheckBox.Location = new Point(ClientArea.Right - FireCheckBox.Size.Width - 280, ClientArea.Y + 90);
-            IceCheckBox.Location = new Point(ClientArea.Right - IceCheckBox.Size.Width - 186, ClientArea.Y + 90);
-            LightningCheckBox.Location = new Point(ClientArea.Right - LightningCheckBox.Size.Width - 101, ClientArea.Y + 90);
-            WindCheckBox.Location = new Point(ClientArea.Right - WindCheckBox.Size.Width - 15, ClientArea.Y + 90);
-            HolyCheckBox.Location = new Point(ClientArea.Right - HolyCheckBox.Size.Width - 280, ClientArea.Y + 105);
-            DarkCheckBox.Location = new Point(ClientArea.Right - DarkCheckBox.Size.Width - 186, ClientArea.Y + 105);
-            PhantomCheckBox.Location = new Point(ClientArea.Right - PhantomCheckBox.Size.Width - 101, ClientArea.Y + 105);
+            FireCheckBox.SetRightAlignedLocation(ClientArea.Right - 280, ClientArea.Y + 90);
+            IceCheckBox.SetRightAlignedLocation(ClientArea.Right - 186, ClientArea.Y + 90);
+            LightningCheckBox.SetRightAlignedLocation(ClientArea.Right - 101, ClientArea.Y + 90);
+            WindCheckBox.SetRightAlignedLocation(ClientArea.Right - 15, ClientArea.Y + 90);
+            HolyCheckBox.SetRightAlignedLocation(ClientArea.Right - 280, ClientArea.Y + 105);
+            DarkCheckBox.SetRightAlignedLocation(ClientArea.Right - 186, ClientArea.Y + 105);
+            PhantomCheckBox.SetRightAlignedLocation(ClientArea.Right - 101, ClientArea.Y + 105);
 
 
             SubmitButton = new DXButton
@@ -8077,15 +8077,15 @@ namespace Client.Scenes.Views
             AgilityCheckBox.MouseClick += (o, e) => RefineType = RefineType.Agility;
 
 
-            DCCheckBox.Location = new Point(ClientArea.Right - DCCheckBox.Size.Width - 280, ClientArea.Y + 22);
-            SPCheckBox.Location = new Point(ClientArea.Right - SPCheckBox.Size.Width - 186, ClientArea.Y + 22);
-            HealthCheckBox.Location = new Point(ClientArea.Right - HealthCheckBox.Size.Width - 101, ClientArea.Y + 22);
-            ManaCheckBox.Location = new Point(ClientArea.Right - ManaCheckBox.Size.Width - 15, ClientArea.Y + 22);
+            DCCheckBox.SetRightAlignedLocation(ClientArea.Right - 280, ClientArea.Y + 22);
+            SPCheckBox.SetRightAlignedLocation(ClientArea.Right - 186, ClientArea.Y + 22);
+            HealthCheckBox.SetRightAlignedLocation(ClientArea.Right - 101, ClientArea.Y + 22);
+            ManaCheckBox.SetRightAlignedLocation(ClientArea.Right - 15, ClientArea.Y + 22);
 
-            ACCheckBox.Location = new Point(ClientArea.Right - ACCheckBox.Size.Width - 280, ClientArea.Y + 39);
-            MRCheckBox.Location = new Point(ClientArea.Right - MRCheckBox.Size.Width - 186, ClientArea.Y + 39);
-            AccuracyCheckBox.Location = new Point(ClientArea.Right - AccuracyCheckBox.Size.Width - 101, ClientArea.Y + 39);
-            AgilityCheckBox.Location = new Point(ClientArea.Right - AgilityCheckBox.Size.Width - 15, ClientArea.Y + 39);
+            ACCheckBox.SetRightAlignedLocation(ClientArea.Right - 280, ClientArea.Y + 39);
+            MRCheckBox.SetRightAlignedLocation(ClientArea.Right - 186, ClientArea.Y + 39);
+            AccuracyCheckBox.SetRightAlignedLocation(ClientArea.Right - 101, ClientArea.Y + 39);
+            AgilityCheckBox.SetRightAlignedLocation(ClientArea.Right - 15, ClientArea.Y + 39);
 
 
             new DXLabel
@@ -8104,13 +8104,13 @@ namespace Client.Scenes.Views
             };
 
 
-            FireCheckBox.Location = new Point(ClientArea.Right - FireCheckBox.Size.Width - 280, ClientArea.Y + 90);
-            IceCheckBox.Location = new Point(ClientArea.Right - IceCheckBox.Size.Width - 186, ClientArea.Y + 90);
-            LightningCheckBox.Location = new Point(ClientArea.Right - LightningCheckBox.Size.Width - 101, ClientArea.Y + 90);
-            WindCheckBox.Location = new Point(ClientArea.Right - WindCheckBox.Size.Width - 15, ClientArea.Y + 90);
-            HolyCheckBox.Location = new Point(ClientArea.Right - HolyCheckBox.Size.Width - 280, ClientArea.Y + 105);
-            DarkCheckBox.Location = new Point(ClientArea.Right - DarkCheckBox.Size.Width - 186, ClientArea.Y + 105);
-            PhantomCheckBox.Location = new Point(ClientArea.Right - PhantomCheckBox.Size.Width - 101, ClientArea.Y + 105);
+            FireCheckBox.SetRightAlignedLocation(ClientArea.Right - 280, ClientArea.Y + 90);
+            IceCheckBox.SetRightAlignedLocation(ClientArea.Right - 186, ClientArea.Y + 90);
+            LightningCheckBox.SetRightAlignedLocation(ClientArea.Right - 101, ClientArea.Y + 90);
+            WindCheckBox.SetRightAlignedLocation(ClientArea.Right - 15, ClientArea.Y + 90);
+            HolyCheckBox.SetRightAlignedLocation(ClientArea.Right - 280, ClientArea.Y + 105);
+            DarkCheckBox.SetRightAlignedLocation(ClientArea.Right - 186, ClientArea.Y + 105);
+            PhantomCheckBox.SetRightAlignedLocation(ClientArea.Right - 101, ClientArea.Y + 105);
 
 
             #endregion
