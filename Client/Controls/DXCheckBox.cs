@@ -63,12 +63,7 @@ namespace Client.Controls
         public DXLabel Label { get; private set; }
         public DXImageControl Box { get; private set; }
 
-        public override void OnDisplayAreaChanged(Rectangle oValue, Rectangle nValue)
-        {
-            base.OnDisplayAreaChanged(oValue, nValue);
-
-            UpdateControl();
-        }
+        private int? rightEdge;
 
         public int LabelBoxPadding
         {
@@ -83,7 +78,7 @@ namespace Client.Controls
                 OnLabelBoxPaddingChanged(oldValue, value);
             }
         }
-        private int _LabelBoxPadding;
+        private int _LabelBoxPadding = 2;
         public event EventHandler<EventArgs> LabelBoxPaddingChanged;
         public void OnLabelBoxPaddingChanged(int oValue, int nValue)
         {
@@ -100,43 +95,38 @@ namespace Client.Controls
             {
                 Parent = this,
                 IsControl = false,
-                Location = new Point(0, 0)
-            };
-
-            Label.DisplayAreaChanged += (o, e) =>
-            {
-                Size = new Size(Label.DisplayArea.Width + LabelBoxPadding + Box.DisplayArea.Width, Box.DisplayArea.Height);
-
-                Box.Location = new Point(Label.DisplayArea.Width + LabelBoxPadding, 1);
+                AlignRight = true
             };
 
             Box = new DXImageControl
             {
-                Location = new Point(Label.Size.Width + 2, 1),
                 Index = 161,
                 LibraryFile = LibraryFile.GameInter,
                 Parent = this,
                 IsControl = false,
             };
-            Box.DisplayAreaChanged += (o, e) =>
-            {
-                Size = new Size(Label.DisplayArea.Width + LabelBoxPadding + Box.DisplayArea.Width, Box.DisplayArea.Height);
-
-                Box.Location = new Point(Label.DisplayArea.Width + LabelBoxPadding, 1);
-            };
-
-            Size = new Size(18, 18);
+            Label.SizeChanged += (o, e) => UpdateControl();
+            Box.IndexChanged += (o, e) => UpdateControl();
+            UpdateControl();
         }
 
         #region Methods
 
+        public void SetRightAlignedLocation(int right, int y)
+        {
+            // Label measurements can change after layout when the UI scale changes.
+            rightEdge = right;
+            Location = new Point(right - Size.Width, y);
+        }
+
         private void UpdateControl()
         {
-            if (Label == null) return;
+            int boxX = Label.Size.Width == 0 ? 0 : Label.Size.Width + LabelBoxPadding;
+            Box.Location = new Point(boxX, 1);
+            Size = new Size(boxX + Box.Size.Width, Math.Max(Label.Size.Height, Box.Location.Y + Box.Size.Height));
 
-            Label.Location = new Point(0, 0);
-            Size = new Size(Label.DisplayArea.Width + Box.DisplayArea.Width + LabelBoxPadding, Box.DisplayArea.Height);
-            Box.Location = new Point(Label.DisplayArea.Width, 0);
+            if (rightEdge.HasValue)
+                Location = new Point(rightEdge.Value - Size.Width, Location.Y);
         }
 
         public override void OnMouseClick(MouseEventArgs e)

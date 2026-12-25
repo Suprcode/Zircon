@@ -2857,7 +2857,7 @@ namespace Client.Scenes.Views
                 Label = { Text = CEnvir.Language.GuildMemberDialogLeaderLabel },
             };
             LeaderBox.CheckedChanged += (o, e) => UpdatePermission();
-            LeaderBox.Location = new Point(094 - LeaderBox.Size.Width, RankTextBox.Location.Y + 24);
+            LeaderBox.SetRightAlignedLocation(094, RankTextBox.Location.Y + 24);
 
             EditNoticeBox = new DXCheckBox
             {
@@ -2865,7 +2865,7 @@ namespace Client.Scenes.Views
                 Label = { Text = CEnvir.Language.GuildMemberDialogEditNoticeLabel },
             };
             EditNoticeBox.CheckedChanged += (o, e) => UpdatePermission();
-            EditNoticeBox.Location = new Point(094 - EditNoticeBox.Size.Width, LeaderBox.Location.Y + 20);
+            EditNoticeBox.SetRightAlignedLocation(094, LeaderBox.Location.Y + 20);
 
             AddMemberBox = new DXCheckBox
             {
@@ -2873,7 +2873,7 @@ namespace Client.Scenes.Views
                 Label = { Text = CEnvir.Language.GuildMemberDialogAddMemberLabel },
             };
             AddMemberBox.CheckedChanged += (o, e) => UpdatePermission();
-            AddMemberBox.Location = new Point(094 - AddMemberBox.Size.Width, EditNoticeBox.Location.Y + 20);
+            AddMemberBox.SetRightAlignedLocation(094, EditNoticeBox.Location.Y + 20);
 
             StorageBox = new DXCheckBox
             {
@@ -2881,7 +2881,7 @@ namespace Client.Scenes.Views
                 Label = { Text = CEnvir.Language.GuildMemberDialogUseStorageLabel },
             };
             StorageBox.CheckedChanged += (o, e) => UpdatePermission();
-            StorageBox.Location = new Point(094 - StorageBox.Size.Width, AddMemberBox.Location.Y + 20);
+            StorageBox.SetRightAlignedLocation(094, AddMemberBox.Location.Y + 20);
 
             StartWarBox = new DXCheckBox
             {
@@ -2889,7 +2889,7 @@ namespace Client.Scenes.Views
                 Label = { Text = CEnvir.Language.GuildMemberDialogStartWarLabel },
             };
             StartWarBox.CheckedChanged += (o, e) => UpdatePermission();
-            StartWarBox.Location = new Point(094 - StartWarBox.Size.Width, StorageBox.Location.Y + 20);
+            StartWarBox.SetRightAlignedLocation(094, StorageBox.Location.Y + 20);
 
             RepairBox = new DXCheckBox
             {
@@ -2897,7 +2897,7 @@ namespace Client.Scenes.Views
                 Label = { Text = CEnvir.Language.GuildMemberDialogRepairLabel },
             };
             RepairBox.CheckedChanged += (o, e) => UpdatePermission();
-            RepairBox.Location = new Point(0200 - RepairBox.Size.Width, EditNoticeBox.Location.Y);
+            RepairBox.SetRightAlignedLocation(0200, EditNoticeBox.Location.Y);
 
 
             MerchantBox = new DXCheckBox
@@ -2906,7 +2906,7 @@ namespace Client.Scenes.Views
                 Label = { Text = CEnvir.Language.GuildMemberDialogMerchantLabel },
             };
             MerchantBox.CheckedChanged += (o, e) => UpdatePermission();
-            MerchantBox.Location = new Point(0200 - MerchantBox.Size.Width, RepairBox.Location.Y + 20);
+            MerchantBox.SetRightAlignedLocation(0200, RepairBox.Location.Y + 20);
 
             MarketBox = new DXCheckBox
             {
@@ -2914,7 +2914,7 @@ namespace Client.Scenes.Views
                 Label = { Text = CEnvir.Language.GuildMemberDialogMarketLabel },
             };
             MarketBox.CheckedChanged += (o, e) => UpdatePermission();
-            MarketBox.Location = new Point(0200 - MarketBox.Size.Width, MerchantBox.Location.Y + 20);
+            MarketBox.SetRightAlignedLocation(0200, MerchantBox.Location.Y + 20);
 
 
             ConfirmButton = new DXButton

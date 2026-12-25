@@ -289,7 +289,7 @@ namespace Client.Scenes.Views
                 Parent = this,
                 Checked = true,
             };
-            AutoCastCheckBox.Location = new Point(252 - AutoCastCheckBox.Size.Width - 16, 47);
+            AutoCastCheckBox.SetRightAlignedLocation(252 - 16, 47);
 
             CEnvir.LibraryList.TryGetValue(LibraryFile.Interface, out MirLibrary library);
 

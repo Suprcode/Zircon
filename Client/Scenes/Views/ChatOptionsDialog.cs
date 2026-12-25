@@ -184,7 +184,7 @@ namespace Client.Scenes.Views
                 tab.UpdateItems();
             };
 
-            panel.Size = new Size(ClientArea.Width - panel.Location.X, ClientArea.Height);
+            panel.Size = new Size(ClientArea.Right - panel.Location.X, ClientArea.Height);
 
             panel.TextChanged += (o1, e1) =>
             {
@@ -355,7 +355,7 @@ namespace Client.Scenes.Views
                 Parent = this,
                 Checked = false,
             };
-            TransparentCheckBox.Location = new Point(100 - TransparentCheckBox.Size.Width, 40);
+            TransparentCheckBox.SetRightAlignedLocation(100, 40);
 
             AlertCheckBox = new DXCheckBox
             {
@@ -363,7 +363,7 @@ namespace Client.Scenes.Views
                 Parent = this,
                 Checked = false,
             };
-            AlertCheckBox.Location = new Point(216 - AlertCheckBox.Size.Width, 40);
+            AlertCheckBox.SetRightAlignedLocation(216, 40);
 
             HideTabCheckBox = new DXCheckBox
             {
@@ -371,7 +371,7 @@ namespace Client.Scenes.Views
                 Parent = this,
                 Checked = false,
             };
-            HideTabCheckBox.Location = new Point(100 - HideTabCheckBox.Size.Width, 65);
+            HideTabCheckBox.SetRightAlignedLocation(100, 65);
 
             ReverseListCheckBox = new DXCheckBox
             {
@@ -379,7 +379,7 @@ namespace Client.Scenes.Views
                 Parent = this,
                 Checked = false,
             };
-            ReverseListCheckBox.Location = new Point(216 - ReverseListCheckBox.Size.Width, 65);
+            ReverseListCheckBox.SetRightAlignedLocation(216, 65);
 
             CleanUpCheckBox = new DXCheckBox
             {
@@ -387,7 +387,7 @@ namespace Client.Scenes.Views
                 Parent = this,
                 Checked = false,
             };
-            CleanUpCheckBox.Location = new Point(100 - CleanUpCheckBox.Size.Width, 90);
+            CleanUpCheckBox.SetRightAlignedLocation(100, 90);
 
             FadeOutCheckBox = new DXCheckBox
             {
@@ -395,7 +395,7 @@ namespace Client.Scenes.Views
                 Parent = this,
                 Checked = false,
             };
-            FadeOutCheckBox.Location = new Point(216 - FadeOutCheckBox.Size.Width, 90);
+            FadeOutCheckBox.SetRightAlignedLocation(216, 90);
 
             LocalCheckBox = new DXCheckBox
             {
@@ -403,7 +403,7 @@ namespace Client.Scenes.Views
                 Parent = this,
                 Checked = false,
             };
-            LocalCheckBox.Location = new Point(100 - LocalCheckBox.Size.Width, 130);
+            LocalCheckBox.SetRightAlignedLocation(100, 130);
 
             WhisperCheckBox = new DXCheckBox
             {
@@ -411,7 +411,7 @@ namespace Client.Scenes.Views
                 Parent = this,
                 Checked = false,
             };
-            WhisperCheckBox.Location = new Point(216 - WhisperCheckBox.Size.Width, 130);
+            WhisperCheckBox.SetRightAlignedLocation(216, 130);
 
             GroupCheckBox = new DXCheckBox
             {
@@ -419,7 +419,7 @@ namespace Client.Scenes.Views
                 Parent = this,
                 Checked = false,
             };
-            GroupCheckBox.Location = new Point(100 - GroupCheckBox.Size.Width, 155);
+            GroupCheckBox.SetRightAlignedLocation(100, 155);
 
             GuildCheckBox = new DXCheckBox
             {
@@ -427,7 +427,7 @@ namespace Client.Scenes.Views
                 Parent = this,
                 Checked = false,
             };
-            GuildCheckBox.Location = new Point(216 - GuildCheckBox.Size.Width, 155);
+            GuildCheckBox.SetRightAlignedLocation(216, 155);
 
             ShoutCheckBox = new DXCheckBox
             {
@@ -435,7 +435,7 @@ namespace Client.Scenes.Views
                 Parent = this,
                 Checked = false,
             };
-            ShoutCheckBox.Location = new Point(100 - ShoutCheckBox.Size.Width, 180);
+            ShoutCheckBox.SetRightAlignedLocation(100, 180);
 
             GlobalCheckBox = new DXCheckBox
             {
@@ -443,7 +443,7 @@ namespace Client.Scenes.Views
                 Parent = this,
                 Checked = false,
             };
-            GlobalCheckBox.Location = new Point(216 - GlobalCheckBox.Size.Width, 180);
+            GlobalCheckBox.SetRightAlignedLocation(216, 180);
 
             ObserverCheckBox = new DXCheckBox
             {
@@ -451,7 +451,7 @@ namespace Client.Scenes.Views
                 Parent = this,
                 Checked = false,
             };
-            ObserverCheckBox.Location = new Point(100 - ObserverCheckBox.Size.Width, 205);
+            ObserverCheckBox.SetRightAlignedLocation(100, 205);
 
             HintCheckBox = new DXCheckBox
             {
@@ -459,7 +459,7 @@ namespace Client.Scenes.Views
                 Parent = this,
                 Checked = false,
             };
-            HintCheckBox.Location = new Point(216 - HintCheckBox.Size.Width, 205);
+            HintCheckBox.SetRightAlignedLocation(216, 205);
 
             SystemCheckBox = new DXCheckBox
             {
@@ -467,7 +467,7 @@ namespace Client.Scenes.Views
                 Parent = this,
                 Checked = false,
             };
-            SystemCheckBox.Location = new Point(100 - SystemCheckBox.Size.Width, 230);
+            SystemCheckBox.SetRightAlignedLocation(100, 230);
 
             GainsCheckBox = new DXCheckBox
             {
@@ -475,7 +475,7 @@ namespace Client.Scenes.Views
                 Parent = this,
                 Checked = false,
             };
-            GainsCheckBox.Location = new Point(216 - GainsCheckBox.Size.Width, 230);
+            GainsCheckBox.SetRightAlignedLocation(216, 230);
 
             RemoveButton = new DXButton
             {

@@ -342,7 +342,7 @@ namespace Client.Scenes.Views
             };
             EnabledCheckBox.CheckedChanged += (o, e) => SendUpdate();
 
-            EnabledCheckBox.Location = new Point(Size.Width - EnabledCheckBox.Size.Width - 5, 5);
+            EnabledCheckBox.SetRightAlignedLocation(Size.Width - 5, 5);
         }
 
         #region Methods

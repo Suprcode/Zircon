@@ -717,7 +717,7 @@ namespace Client.Scenes.Views
                 Parent = this,
                 Checked = Config.QuestTrackerVisible,
             };
-            ShowTrackerBox.Location = new Point(width + 340 - ShowTrackerBox.Size.Width, 9);
+            ShowTrackerBox.SetRightAlignedLocation(width + 340, 9);
             ShowTrackerBox.CheckedChanged += (o, e) =>
             {
                 Config.QuestTrackerVisible = ShowTrackerBox.Checked;

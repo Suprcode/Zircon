@@ -339,8 +339,6 @@ namespace Client.Controls
                 TabButton = { Label = { Text = CEnvir.Language.CommonControlConfigWindowUITabLabel } },
             };
 
-            const int checkboxPadding = 0;
-
             #region Graphics
 
             #region Display
@@ -356,7 +354,6 @@ namespace Client.Controls
             FullScreenCheckBox = new DXCheckBox
             {
                 Label = { Text = CEnvir.Language.CommonControlConfigWindowGraphicsTabFullScreenLabel },
-                LabelBoxPadding = checkboxPadding,
                 Enabled = false
             };
             FullScreenCheckBox.CheckedChanged += (o, e) =>
@@ -380,7 +377,6 @@ namespace Client.Controls
             BorderlessCheckbox = new DXCheckBox
             {
                 Label = { Text = CEnvir.Language.CommonControlConfigWindowGraphicsTabBorderlessLabel },
-                LabelBoxPadding = checkboxPadding,
                 Enabled = false
             };
             BorderlessCheckbox.CheckedChanged += (o, e) =>
@@ -573,7 +569,6 @@ namespace Client.Controls
             VSyncCheckBox = new DXCheckBox
             {
                 Label = { Text = CEnvir.Language.CommonControlConfigWindowGraphicsTabVSyncLabel },
-                LabelBoxPadding = checkboxPadding
             };
             VSyncCheckBox.CheckedChanged += (o, e) =>
             {
@@ -588,7 +583,6 @@ namespace Client.Controls
             LimitFPSCheckBox = new DXCheckBox
             {
                 Label = { Text = CEnvir.Language.CommonControlConfigWindowGraphicsTabLimitFPSLabel },
-                LabelBoxPadding = checkboxPadding
             };
             LimitFPSCheckBox.CheckedChanged += (o, e) => Config.LimitFPS = LimitFPSCheckBox.Checked;
 
@@ -609,7 +603,6 @@ namespace Client.Controls
             SmoothMoveCheckBox = new DXCheckBox
             {
                 Label = { Text = CEnvir.Language.CommonControlConfigWindowGraphicsTabSmoothMoveLabel },
-                LabelBoxPadding = checkboxPadding
             };
             SmoothMoveCheckBox.CheckedChanged += (o, e) => Config.SmoothMove = SmoothMoveCheckBox.Checked;
             displayUsabilitySection.AddControl("", SmoothMoveCheckBox);
@@ -617,7 +610,6 @@ namespace Client.Controls
             ClipMouseCheckBox = new DXCheckBox
             {
                 Label = { Text = CEnvir.Language.CommonControlConfigWindowGraphicsTabClipMouseLabel },
-                LabelBoxPadding = checkboxPadding
             };
             ClipMouseCheckBox.CheckedChanged += (o, e) => Config.ClipMouse = ClipMouseCheckBox.Checked;
             displayUsabilitySection.AddControl("", ClipMouseCheckBox);
@@ -625,7 +617,6 @@ namespace Client.Controls
             DebugLabelCheckBox = new DXCheckBox
             {
                 Label = { Text = CEnvir.Language.CommonControlConfigWindowGraphicsTabDebugLabelLabel },
-                LabelBoxPadding = checkboxPadding
             };
             DebugLabelCheckBox.CheckedChanged += (o, e) => Config.DebugLabel = DebugLabelCheckBox.Checked;
             displayUsabilitySection.AddControl("", DebugLabelCheckBox);
@@ -727,7 +718,6 @@ namespace Client.Controls
             BackgroundSoundBox = new DXCheckBox
             {
                 Label = { Text = CEnvir.Language.CommonControlConfigWindowSoundTabBackgroundSoundLabel },
-                LabelBoxPadding = checkboxPadding,
                 Checked = Config.SoundInBackground,
             };
             BackgroundSoundBox.CheckedChanged += (o, e) =>
@@ -2078,8 +2068,6 @@ namespace Client.Controls
             {
                 cb.Label.ForeColour = Color.FromArgb(169, 124, 67);
                 cb.Label.Outline = true;
-                cb.Label.AlignRight = true;
-                cb.LabelBoxPadding = 2;
             }
 
             ConfigControls.Add(new ConfigControl
@@ -2224,6 +2212,14 @@ namespace Client.Controls
             label.DrawTextureTo(new RectangleF(label.Location.X, label.Location.Y, label.Size.Width, label.Size.Height));
         }
 
+        private static void PositionControl(DXControl control, int right, int y)
+        {
+            if (control is DXCheckBox checkBox)
+                checkBox.SetRightAlignedLocation(right, y);
+            else
+                control.Location = new Point(right - control.Size.Width, y);
+        }
+
         private void LayoutSingleColumnControls(ref int y, int controlHeight)
         {
             foreach (var control in ConfigControls)
@@ -2232,7 +2228,7 @@ namespace Client.Controls
 
                 control.Label.Location = new Point(Size.Width - labelAlignX - control.Label.Size.Width, y);
 
-                control.Control.Location = new Point(Size.Width - controlAlignX - control.Control.Size.Width, y);
+                PositionControl(control.Control, Size.Width - controlAlignX, y);
 
                 y += controlHeight;
             }
@@ -2258,7 +2254,7 @@ namespace Client.Controls
 
                 control.Label.Location = new Point(Size.Width - labelAlignX - columnOffset - control.Label.Size.Width, y);
 
-                control.Control.Location = new Point(Size.Width - controlAlignX - columnOffset - control.Control.Size.Width, y);
+                PositionControl(control.Control, Size.Width - controlAlignX - columnOffset, y);
 
                 rowItems++;
 

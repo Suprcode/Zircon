@@ -58,7 +58,7 @@ namespace Client.Scenes.Views
             }
 
             AllowGroupBox.SetSilentState(AllowGroup);
-            AllowGroupBox.Location = new Point(230 - AllowGroupBox.Size.Width, 40);
+            AllowGroupBox.SetRightAlignedLocation(230, 40);
         }
 
         #endregion
@@ -326,7 +326,7 @@ namespace Client.Scenes.Views
                 Parent = this,
                 Checked = false,
             };
-            AllowGroupBox.Location = new Point(230 - AllowGroupBox.Size.Width, 40);
+            AllowGroupBox.SetRightAlignedLocation(230, 40);
             AllowGroupBox.CheckedChanged += (o, e) =>
             {
                 if (GameScene.Game.Observer) return;
