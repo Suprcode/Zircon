@@ -78,7 +78,11 @@ float4 PS_COLOUR_GRADE(PS_INPUT input) : SV_Target
     colour = (colour - 0.5) * GradeSettings.y + 0.5;
 
     float luminance = dot(colour, float3(0.2126, 0.7152, 0.0722));
-    colour = lerp(luminance.xxx, colour, GradeSettings.z);
+    // Reduce near-black colour banding without reducing shadow luminance.
+    float saturation = GradeSettings.z;
+    if (GradeSettings.y > 1.0)
+        saturation *= smoothstep(0.0, 10.0 / 255.0, luminance);
+    colour = lerp(luminance.xxx, colour, saturation);
 
     float3 tint = lerp(1.0.xxx, GradeTint.rgb, GradeSettings.w);
     colour = saturate(colour * tint);

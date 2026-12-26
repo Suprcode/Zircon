@@ -1995,7 +1995,8 @@ namespace Client.Scenes.Views
                 switch (GameScene.Game.MapControl.MapInfo.Light)
                 {
                     case LightSetting.Default:
-                        byte shading = (byte)(255 * GameScene.Game.DayTime);
+                        // The old day cycle bottomed out at 5%. The current one sends zero at night.
+                        byte shading = (byte)(255 * Math.Max(0.05F, GameScene.Game.DayTime));
                         BackColour = Color.FromArgb(shading, shading, shading);
                         Visible = true;
                         break;

@@ -339,7 +339,11 @@ void main()
         colour = (colour - 0.5) * pushConstants.uSource.y + 0.5;
 
         float luminance = dot(colour, vec3(0.2126, 0.7152, 0.0722));
-        colour = mix(vec3(luminance), colour, pushConstants.uSource.z);
+        // Reduce near-black colour banding without reducing shadow luminance.
+        float saturation = pushConstants.uSource.z;
+        if (pushConstants.uSource.y > 1.0)
+            saturation *= smoothstep(0.0, 10.0 / 255.0, luminance);
+        colour = mix(vec3(luminance), colour, saturation);
 
         vec3 tint = mix(vec3(1.0), pushConstants.uOutlineColour.rgb, pushConstants.uSource.w);
         colour = clamp(colour * tint, 0.0, 1.0);

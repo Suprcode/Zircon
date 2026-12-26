@@ -34,6 +34,11 @@ internal static class Program
             using var session = R.CreateSession(backend, new RenderingPipelineContext(form, settings));
             if (args.Contains("--upscaling"))
             {
+                if (windowScale == 1F)
+                {
+                    CheckNightGrade(backend);
+                    CheckMoonlight(backend, scene);
+                }
                 CheckUpscaling(backend, windowScale, scene, settings);
                 continue;
             }
@@ -161,6 +166,85 @@ internal static class Program
         }
         Console.WriteLine($"Failures={_failures}");
         return _failures == 0 ? 0 : 1;
+    }
+
+    private static void CheckMoonlight(string backend, Size scene)
+    {
+        var light = R.CreateRenderTarget(scene);
+        var world = R.CreateRenderTarget(scene);
+        var bounds = new Rectangle(Point.Empty, scene);
+        try
+        {
+            foreach (bool grade in new[] { false, true })
+            {
+                byte[] pixels = null;
+                if (!R.RenderFrame(() =>
+                {
+                    var screen = R.GetCurrentSurface();
+                    try
+                    {
+                        R.SetSurface(light.Surface);
+                        const int night = (int)(255 * 0.05F);
+                        R.Clear(RenderClearFlags.Target, Color.FromArgb(night, night, night), 0, 0);
+                        R.SetBlend(true, 1F, BlendMode.COLORFY);
+                        R.DrawTexture(R.GetLightTexture(), new Rectangle(Point.Empty, R.GetLightTextureSize()), bounds, Color.White);
+                        R.SetSurface(world.Surface);
+                        R.Clear(RenderClearFlags.Target, Color.FromArgb(80, 100, 60), 0, 0);
+                        R.SetBlend(true, 1F, BlendMode.LIGHTMAP);
+                        R.DrawTexture(light.Texture, bounds, bounds, Color.White);
+                    }
+                    finally
+                    {
+                        R.SetBlend(false);
+                        R.SetSurface(screen);
+                    }
+                    if (grade) R.EnableColourGradeEffect(0.04F, 1.025F, 0.94F, Color.FromArgb(226, 238, 255), 0.11F);
+                    try { R.DrawTexture(world.Texture, bounds, bounds, Color.White); }
+                    finally { R.DisableSpriteShaderEffect(); }
+                    if (backend == RenderingPipelineIds.SilkDXD3D11) pixels = ReadBackBuffer();
+                })) throw new Exception("Moonlight draw failed");
+                if (pixels == null) continue;
+                int outside = pixels[1], centre = pixels[4 * (scene.Height / 2 * scene.Width + scene.Width / 2) + 1];
+                int halfway = pixels[4 * (scene.Height / 2 * scene.Width + scene.Width / 4) + 1];
+                Console.WriteLine($"Night grade={grade} green outside={outside} halfway={halfway} centre={centre}");
+                if (outside == 0 || Math.Abs(outside - (grade ? 2 : 5)) > 1 || halfway <= outside || halfway >= centre || centre < 60)
+                    throw new Exception("Unexpected moonlight or local light intensity");
+            }
+        }
+        finally
+        {
+            R.ReleaseRenderTarget(world);
+            R.ReleaseRenderTarget(light);
+        }
+    }
+
+    private static void CheckNightGrade(string backend)
+    {
+        // Near-black cave pixels followed by visible ground and a lit pixel.
+        int[] samples = { Color.Black.ToArgb(), Color.FromArgb(6, 3, 3).ToArgb(),
+            Color.FromArgb(7, 4, 4).ToArgb(), Color.FromArgb(4, 4, 4).ToArgb(),
+            Color.FromArgb(12, 12, 12).ToArgb(), Color.White.ToArgb() };
+        var strip = R.CreateTexture(new Size(samples.Length, 1), RenderTextureFormat.A8R8G8B8, RenderTextureUsage.None, RenderTexturePool.Managed);
+        try
+        {
+            using (TextureLock data = R.LockTexture(strip, TextureLockMode.Discard))
+                Marshal.Copy(samples, 0, data.DataPointer, samples.Length);
+            byte[] pixels = null;
+            if (!R.RenderFrame(() =>
+            {
+                R.Clear(RenderClearFlags.Target, Color.Black, 0, 0);
+                R.EnableColourGradeEffect(0.04F, 1.025F, 0.94F, Color.FromArgb(226, 238, 255), 0.11F);
+                try { R.DrawTexture(strip, new Rectangle(0, 0, samples.Length, 1), new RectangleF(0, 0, samples.Length, 1), Color.White); }
+                finally { R.DisableSpriteShaderEffect(); }
+                if (backend == RenderingPipelineIds.SilkDXD3D11) pixels = ReadBackBuffer();
+            })) throw new Exception("Night grade draw failed");
+            if (pixels == null) return;
+            for (int channel = 0; channel < 3; channel++)
+                if (pixels[channel] != 0 || pixels[4 + channel] > 1 || pixels[8 + channel] != 2 ||
+                    pixels[12 + channel] != 1 || pixels[16 + channel] is < 8 or > 10 || pixels[20 + channel] < 254)
+                    throw new Exception($"Unexpected night grade: {Convert.ToHexString(pixels, 0, samples.Length * 4)}");
+        }
+        finally { R.ReleaseTexture(strip); }
     }
 
     private static void CheckUpscaling(string backend, float scale, Size scene, RenderingHostSettings settings)
