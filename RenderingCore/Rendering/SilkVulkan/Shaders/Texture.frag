@@ -336,17 +336,14 @@ void main()
         vec3 colour = texel.a > 0.0001 ? texel.rgb / texel.a : vec3(0.0);
 
         colour *= exp2(pushConstants.uSource.x);
-        colour = (colour - 0.5) * pushConstants.uSource.y + 0.5;
-
         float luminance = dot(colour, vec3(0.2126, 0.7152, 0.0722));
-        // Reduce near-black colour banding without reducing shadow luminance.
-        float saturation = pushConstants.uSource.z;
-        if (pushConstants.uSource.y > 1.0)
-            saturation *= smoothstep(0.0, 10.0 / 255.0, luminance);
-        colour = mix(vec3(luminance), colour, saturation);
+        colour = mix(vec3(luminance), colour, pushConstants.uSource.z);
 
+        // Match D3D11's quadratic contrast curve and preserve RGB ratios at black.
+        float y = clamp(luminance, 0.0, 1.0);
+        float gain = 1.0 + (pushConstants.uSource.y - 1.0) * (2.0 * y - 1.0) * (1.0 - y) / max(y, 1.0 - y);
         vec3 tint = mix(vec3(1.0), pushConstants.uOutlineColour.rgb, pushConstants.uSource.w);
-        colour = clamp(colour * tint, 0.0, 1.0);
+        colour = clamp(colour * gain * tint, 0.0, 1.0);
 
         outColour = vec4(colour * vColour.rgb * alpha, alpha);
         return;
