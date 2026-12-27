@@ -75,17 +75,15 @@ float4 PS_COLOUR_GRADE(PS_INPUT input) : SV_Target
     float3 colour = texel.a > 0.0001 ? texel.rgb / texel.a : 0.0;
 
     colour *= exp2(GradeSettings.x);
-    colour = (colour - 0.5) * GradeSettings.y + 0.5;
-
     float luminance = dot(colour, float3(0.2126, 0.7152, 0.0722));
-    // Reduce near-black colour banding without reducing shadow luminance.
-    float saturation = GradeSettings.z;
-    if (GradeSettings.y > 1.0)
-        saturation *= smoothstep(0.0, 10.0 / 255.0, luminance);
-    colour = lerp(luminance.xxx, colour, saturation);
+    colour = lerp(luminance.xxx, colour, GradeSettings.z);
 
+    // Two quadratic arcs fix black, mid-grey and white with slope Contrast at mid-grey.
+    // Factor out luminance so all channels share the gain, even at black.
+    float y = saturate(luminance);
+    float gain = 1.0 + (GradeSettings.y - 1.0) * (2.0 * y - 1.0) * (1.0 - y) / max(y, 1.0 - y);
     float3 tint = lerp(1.0.xxx, GradeTint.rgb, GradeSettings.w);
-    colour = saturate(colour * tint);
+    colour = saturate(colour * gain * tint);
 
     return float4(colour * input.Col.rgb * alpha, alpha);
 }

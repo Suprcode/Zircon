@@ -207,7 +207,7 @@ internal static class Program
                 int outside = pixels[1], centre = pixels[4 * (scene.Height / 2 * scene.Width + scene.Width / 2) + 1];
                 int halfway = pixels[4 * (scene.Height / 2 * scene.Width + scene.Width / 4) + 1];
                 Console.WriteLine($"Night grade={grade} green outside={outside} halfway={halfway} centre={centre}");
-                if (outside == 0 || Math.Abs(outside - (grade ? 2 : 5)) > 1 || halfway <= outside || halfway >= centre || centre < 60)
+                if (Math.Abs(outside - 5) > 1 || halfway <= outside || halfway >= centre || centre < 60)
                     throw new Exception("Unexpected moonlight or local light intensity");
             }
         }
@@ -220,29 +220,61 @@ internal static class Program
 
     private static void CheckNightGrade(string backend)
     {
-        // Near-black cave pixels followed by visible ground and a lit pixel.
+        // Compare dark terrain directly with the ungraded strip, then check a midtone.
         int[] samples = { Color.Black.ToArgb(), Color.FromArgb(6, 3, 3).ToArgb(),
-            Color.FromArgb(7, 4, 4).ToArgb(), Color.FromArgb(4, 4, 4).ToArgb(),
-            Color.FromArgb(12, 12, 12).ToArgb(), Color.White.ToArgb() };
-        var strip = R.CreateTexture(new Size(samples.Length, 1), RenderTextureFormat.A8R8G8B8, RenderTextureUsage.None, RenderTexturePool.Managed);
+            Color.FromArgb(5, 5, 3).ToArgb(), Color.FromArgb(3, 4, 2).ToArgb(),
+            Color.FromArgb(12, 12, 12).ToArgb(), Color.FromArgb(128, 128, 128).ToArgb() };
+        int[] ramp = Enumerable.Range(0, 256).Select(i => Color.FromArgb(i, i, i).ToArgb()).ToArray();
+        float[] contrasts = { 0F, 1F, 1.025F, 2F };
+        var strip = R.CreateTexture(new Size(ramp.Length, 2), RenderTextureFormat.A8R8G8B8, RenderTextureUsage.None, RenderTexturePool.Managed);
         try
         {
             using (TextureLock data = R.LockTexture(strip, TextureLockMode.Discard))
+            {
                 Marshal.Copy(samples, 0, data.DataPointer, samples.Length);
+                Marshal.Copy(ramp, 0, data.DataPointer + data.Pitch, ramp.Length);
+            }
             byte[] pixels = null;
             if (!R.RenderFrame(() =>
             {
                 R.Clear(RenderClearFlags.Target, Color.Black, 0, 0);
+                R.DrawTexture(strip, new Rectangle(0, 0, samples.Length, 1), new RectangleF(samples.Length, 0, samples.Length, 1), Color.White);
                 R.EnableColourGradeEffect(0.04F, 1.025F, 0.94F, Color.FromArgb(226, 238, 255), 0.11F);
                 try { R.DrawTexture(strip, new Rectangle(0, 0, samples.Length, 1), new RectangleF(0, 0, samples.Length, 1), Color.White); }
                 finally { R.DisableSpriteShaderEffect(); }
+                for (int row = 0; row < contrasts.Length; row++)
+                {
+                    R.EnableColourGradeEffect(0, contrasts[row], 1, Color.White, 0);
+                    try { R.DrawTexture(strip, new Rectangle(0, 1, ramp.Length, 1), new RectangleF(0, row + 1, ramp.Length, 1), Color.White); }
+                    finally { R.DisableSpriteShaderEffect(); }
+                }
                 if (backend == RenderingPipelineIds.SilkDXD3D11) pixels = ReadBackBuffer();
             })) throw new Exception("Night grade draw failed");
             if (pixels == null) return;
-            for (int channel = 0; channel < 3; channel++)
-                if (pixels[channel] != 0 || pixels[4 + channel] > 1 || pixels[8 + channel] != 2 ||
-                    pixels[12 + channel] != 1 || pixels[16 + channel] is < 8 or > 10 || pixels[20 + channel] < 254)
-                    throw new Exception($"Unexpected night grade: {Convert.ToHexString(pixels, 0, samples.Length * 4)}");
+            int midtone = (samples.Length - 1) * 4;
+            if (!pixels.AsSpan(0, midtone).SequenceEqual(pixels.AsSpan(samples.Length * 4, midtone)))
+                throw new Exception($"Night grade changed shadow colours: {Convert.ToHexString(pixels, 0, samples.Length * 8)}");
+            if (pixels[midtone + 1] is < 130 or > 132)
+                throw new Exception("Expected night grading on midtones");
+
+            int width = R.GetBackBufferSize().Width;
+            for (int row = 0; row < contrasts.Length; row++)
+            {
+                int previous = -1;
+                for (int i = 0; i < ramp.Length; i++)
+                {
+                    // Evaluate the lower quadratic and mirror it around middle grey.
+                    double x = Math.Min(i, 255 - i) / 255.0;
+                    double low = x + (contrasts[row] - 1) * x * (2 * x - 1);
+                    double expected = 255 * (i < 128 ? low : 1 - low);
+                    int actual = pixels[4 * ((row + 1) * width + i) + 1];
+                    // Allow either adjacent 8-bit value, with exact endpoints and neutral contrast.
+                    if (actual < previous || actual < Math.Floor(expected) || actual > Math.Ceiling(expected) ||
+                        (contrasts[row] == 1F && actual != i))
+                        throw new Exception($"Contrast {contrasts[row]} at {i} produced {actual}, expected {expected}");
+                    previous = actual;
+                }
+            }
         }
         finally { R.ReleaseTexture(strip); }
     }
