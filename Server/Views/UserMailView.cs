@@ -1,18 +1,18 @@
-﻿using DevExpress.XtraGrid.Views.Grid;
-using Server.Envir;
+﻿using MirDB;
+using Server.DBModels;
 
 namespace Server.Views
 {
-    public partial class UserMailView : DevExpress.XtraEditors.XtraForm
+    public partial class UserMailView : DevExpress.XtraEditors.XtraForm, IUserDatabaseView
     {
         public UserMailView()
         {
             InitializeComponent();
+        }
 
-            UserDropGridControl.DataSource = SEnvir.MailInfoList?.Binding;
-
-            UserDropGridView.OptionsSelection.MultiSelect = true;
-            UserDropGridView.OptionsSelection.MultiSelectMode = GridMultiSelectMode.CellSelect;
+        void IUserDatabaseView.BindUsers(Session session)
+        {
+            UserDropGridView.BindUsers<MailInfo>(session);
         }
     }
 }

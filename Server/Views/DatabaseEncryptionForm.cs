@@ -1,9 +1,6 @@
-﻿using Library.SystemModels;
-using MirDB;
-using Server.DBModels;
+﻿using MirDB;
 using Server.Envir;
 using System;
-using System.Reflection;
 using System.Security.Cryptography;
 
 namespace Server.Views
@@ -42,15 +39,7 @@ namespace Server.Views
             Config.EncryptionEnabled = chkEnabled.Checked;
             Config.EncryptionKey = txtEncryptionKey.Text;
 
-            var session = new Session(SessionMode.Both)
-            {
-                BackUpDelay = 60
-            };
-
-            session.Initialize(
-                Assembly.GetAssembly(typeof(ItemInfo)),
-                Assembly.GetAssembly(typeof(AccountInfo))
-            );
+            var session = ServerDatabase.Current.Open(SessionMode.Both);
 
             Library.Encryption.SetKey(Config.EncryptionEnabled ? Convert.FromBase64String(Config.EncryptionKey) : null);
 

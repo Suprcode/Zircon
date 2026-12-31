@@ -1,19 +1,18 @@
-﻿using DevExpress.XtraGrid.Views.Grid;
-using Server.Envir;
+﻿using MirDB;
+using Server.DBModels;
 
 namespace Server.Views
 {
-    public partial class UserConquestStatsView : DevExpress.XtraEditors.XtraForm
+    public partial class UserConquestStatsView : DevExpress.XtraEditors.XtraForm, IUserDatabaseView
     {
         public UserConquestStatsView()
         {
             InitializeComponent();
+        }
 
-            UserDropGridControl.DataSource = SEnvir.UserConquestStatsList?.Binding;
-
-
-            UserDropGridView.OptionsSelection.MultiSelect = true;
-            UserDropGridView.OptionsSelection.MultiSelectMode = GridMultiSelectMode.CellSelect;
+        void IUserDatabaseView.BindUsers(Session session)
+        {
+            UserDropGridView.BindUsers<UserConquestStats>(session);
         }
     }
 }

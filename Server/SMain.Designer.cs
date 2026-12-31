@@ -35,6 +35,8 @@
             skinRibbonGalleryBarItem1 = new DevExpress.XtraBars.SkinRibbonGalleryBarItem();
             StartServerButton = new DevExpress.XtraBars.BarButtonItem();
             StopServerButton = new DevExpress.XtraBars.BarButtonItem();
+            DatabaseButton = new DevExpress.XtraBars.BarButtonItem();
+            ResetTestingButton = new DevExpress.XtraBars.BarButtonItem();
             ribbonPage1 = new DevExpress.XtraBars.Ribbon.RibbonPage();
             ribbonPageGroup1 = new DevExpress.XtraBars.Ribbon.RibbonPageGroup();
             ribbonPage2 = new DevExpress.XtraBars.Ribbon.RibbonPage();
@@ -128,10 +130,10 @@
             // 
             ribbonControl1.EmptyAreaImageOptions.ImagePadding = new System.Windows.Forms.Padding(45, 44, 45, 44);
             ribbonControl1.ExpandCollapseItem.Id = 0;
-            ribbonControl1.Items.AddRange(new DevExpress.XtraBars.BarItem[] { ribbonControl1.ExpandCollapseItem, skinRibbonGalleryBarItem1, StartServerButton, StopServerButton });
+            ribbonControl1.Items.AddRange(new DevExpress.XtraBars.BarItem[] { ribbonControl1.ExpandCollapseItem, skinRibbonGalleryBarItem1, StartServerButton, StopServerButton, DatabaseButton, ResetTestingButton });
             ribbonControl1.Location = new System.Drawing.Point(0, 0);
             ribbonControl1.Margin = new System.Windows.Forms.Padding(4, 4, 4, 4);
-            ribbonControl1.MaxItemId = 9;
+            ribbonControl1.MaxItemId = 11;
             ribbonControl1.MdiMergeStyle = DevExpress.XtraBars.Ribbon.RibbonMdiMergeStyle.Always;
             ribbonControl1.Name = "ribbonControl1";
             ribbonControl1.OptionsMenuMinWidth = 495;
@@ -169,6 +171,31 @@
             StopServerButton.LargeWidth = 50;
             StopServerButton.Name = "StopServerButton";
             StopServerButton.ItemClick += StopServerButton_ItemClick;
+            //
+            // DatabaseButton
+            //
+            DatabaseButton.ButtonStyle = DevExpress.XtraBars.BarButtonStyle.Check;
+            DatabaseButton.Caption = "Primary Database";
+            DatabaseButton.Id = 9;
+            DatabaseButton.ImageOptions.Image = Properties.Resources.database_16x16;
+            DatabaseButton.ImageOptions.LargeImage = Properties.Resources.database_32x32;
+            DatabaseButton.LargeWidth = 55;
+            DatabaseButton.Name = "DatabaseButton";
+            DatabaseButton.RibbonStyle = DevExpress.XtraBars.Ribbon.RibbonItemStyles.Large;
+            DatabaseButton.ItemClick += DatabaseButton_ItemClick;
+            //
+            // ResetTestingButton
+            //
+            ResetTestingButton.Caption = "Reset Testing";
+            ResetTestingButton.Hint = "Replace Testing's System.db and Users.db with copies from Primary while the server is stopped.";
+            ResetTestingButton.Id = 10;
+            ResetTestingButton.ImageOptions.Image = Properties.Resources.refresh_16x16;
+            ResetTestingButton.ImageOptions.LargeImage = Properties.Resources.refresh_32x32;
+            ResetTestingButton.LargeWidth = 55;
+            ResetTestingButton.Name = "ResetTestingButton";
+            ResetTestingButton.RibbonStyle = DevExpress.XtraBars.Ribbon.RibbonItemStyles.Large;
+            ResetTestingButton.Visibility = DevExpress.XtraBars.BarItemVisibility.Never;
+            ResetTestingButton.ItemClick += ResetTestingButton_ItemClick;
             // 
             // ribbonPage1
             // 
@@ -181,6 +208,8 @@
             ribbonPageGroup1.CaptionButtonVisible = DevExpress.Utils.DefaultBoolean.False;
             ribbonPageGroup1.ItemLinks.Add(StartServerButton);
             ribbonPageGroup1.ItemLinks.Add(StopServerButton);
+            ribbonPageGroup1.ItemLinks.Add(DatabaseButton, true);
+            ribbonPageGroup1.ItemLinks.Add(ResetTestingButton);
             ribbonPageGroup1.Name = "ribbonPageGroup1";
             ribbonPageGroup1.Text = "Control";
             // 
@@ -780,6 +809,8 @@
         private DevExpress.XtraBars.Docking2010.Views.Tabbed.TabbedView tabbedView1;
         private DevExpress.XtraBars.BarButtonItem StartServerButton;
         private DevExpress.XtraBars.BarButtonItem StopServerButton;
+        private DevExpress.XtraBars.BarButtonItem DatabaseButton;
+        private DevExpress.XtraBars.BarButtonItem ResetTestingButton;
         private DevExpress.XtraNavBar.NavBarItem LogNavButton;
         private DevExpress.XtraNavBar.NavBarItem ChatLogButton;
         private DevExpress.XtraBars.BarDockControl barDockControlLeft;

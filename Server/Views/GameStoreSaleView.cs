@@ -1,20 +1,21 @@
-﻿using DevExpress.XtraGrid.Views.Grid;
-using Server.Envir;
+﻿using Library.SystemModels;
+using MirDB;
+using Server.DBModels;
 
 namespace Server.Views
 {
-    public partial class GameStoreSaleView : DevExpress.XtraEditors.XtraForm
+    public partial class GameStoreSaleView : DevExpress.XtraEditors.XtraForm, IUserDatabaseView
     {
         public GameStoreSaleView()
         {
             InitializeComponent();
+        }
 
-            GameStoreSaleGridControl.DataSource = SEnvir.GameStoreSaleList?.Binding;
-            AccountLookUpEdit.DataSource = SEnvir.AccountInfoList?.Binding;
-            ItemLookUpEdit.DataSource = SEnvir.ItemInfoList?.Binding;
-
-            GameStoreSaleGridView.OptionsSelection.MultiSelect = true;
-            GameStoreSaleGridView.OptionsSelection.MultiSelectMode = GridMultiSelectMode.CellSelect;
+        void IUserDatabaseView.BindUsers(Session session)
+        {
+            GameStoreSaleGridView.BindUsers<GameStoreSale>(session);
+            AccountLookUpEdit.DataSource = session.GetCollection<AccountInfo>().Binding;
+            ItemLookUpEdit.DataSource = session.GetCollection<ItemInfo>().Binding;
         }
     }
 }

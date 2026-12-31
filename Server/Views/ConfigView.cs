@@ -18,6 +18,11 @@ namespace Server.Views
             this.SyncronizeRemoteButton.Click += SyncronizeRemoteButton_Click;
             this.SyncronizeLocalButton.Click += SyncronizeLocalButton_Click;
             this.DatabaseEncryptionButton.Click += DatabaseEncryptionButton_Click;
+            ReloadRegions();
+        }
+
+        internal void ReloadRegions()
+        {
             MysteryShipRegionIndexEdit.Properties.DataSource = SMain.Session.GetCollection<MapRegion>().Binding;
             LairRegionIndexEdit.Properties.DataSource = SMain.Session.GetCollection<MapRegion>().Binding;
         }
@@ -96,6 +101,7 @@ namespace Server.Views
             CheckVersionEdit.EditValue = Config.CheckVersion;
             VersionPathEdit.EditValue = Config.VersionPath;
             DBSaveDelayEdit.EditValue = Config.DBSaveDelay;
+            BackupRetentionEdit.Value = Config.BackupRetentionDays;
             MapPathEdit.EditValue = Config.MapPath;
             LazyLoadMapsEdit.EditValue = Config.LazyLoadMaps;
             MasterPasswordEdit.EditValue = Config.MasterPassword;
@@ -222,6 +228,10 @@ namespace Server.Views
             Config.CheckVersion = (bool)CheckVersionEdit.EditValue;
             Config.VersionPath = (string)VersionPathEdit.EditValue;
             Config.DBSaveDelay = (TimeSpan)DBSaveDelayEdit.EditValue;
+            Config.BackupRetentionDays = (int)BackupRetentionEdit.Value;
+            SMain.Session.BackupRetentionDays = Config.BackupRetentionDays;
+            if (SEnvir.Session is { } liveSession)
+                liveSession.BackupRetentionDays = Config.BackupRetentionDays;
             Config.MapPath = (string)MapPathEdit.EditValue;
             Config.LazyLoadMaps = (bool)LazyLoadMapsEdit.EditValue;
             Config.MasterPassword = (string)MasterPasswordEdit.EditValue;

@@ -108,6 +108,8 @@ namespace Server.Views
             labelControl13 = new DevExpress.XtraEditors.LabelControl();
             labelControl10 = new DevExpress.XtraEditors.LabelControl();
             DBSaveDelayEdit = new DevExpress.XtraEditors.TimeSpanEdit();
+            BackupRetentionEdit = new DevExpress.XtraEditors.SpinEdit();
+            BackupRetentionLabel = new DevExpress.XtraEditors.LabelControl();
             CheckVersionButton = new DevExpress.XtraEditors.SimpleButton();
             VersionPathEdit = new DevExpress.XtraEditors.ButtonEdit();
             labelControl5 = new DevExpress.XtraEditors.LabelControl();
@@ -295,6 +297,7 @@ namespace Server.Views
             ((System.ComponentModel.ISupportInitialize)MapPathEdit.Properties).BeginInit();
             ((System.ComponentModel.ISupportInitialize)LazyLoadMapsEdit.Properties).BeginInit();
             ((System.ComponentModel.ISupportInitialize)DBSaveDelayEdit.Properties).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)BackupRetentionEdit.Properties).BeginInit();
             ((System.ComponentModel.ISupportInitialize)VersionPathEdit.Properties).BeginInit();
             ((System.ComponentModel.ISupportInitialize)CheckVersionEdit.Properties).BeginInit();
             xtraTabPage4.SuspendLayout();
@@ -1056,6 +1059,8 @@ namespace Server.Views
             xtraTabPage3.Controls.Add(labelControl13);
             xtraTabPage3.Controls.Add(labelControl10);
             xtraTabPage3.Controls.Add(DBSaveDelayEdit);
+            xtraTabPage3.Controls.Add(BackupRetentionEdit);
+            xtraTabPage3.Controls.Add(BackupRetentionLabel);
             xtraTabPage3.Controls.Add(CheckVersionButton);
             xtraTabPage3.Controls.Add(VersionPathEdit);
             xtraTabPage3.Controls.Add(labelControl5);
@@ -1219,6 +1224,28 @@ namespace Server.Views
             DBSaveDelayEdit.Properties.Mask.EditMask = "HH:mm:ss";
             DBSaveDelayEdit.Size = new System.Drawing.Size(100, 20);
             DBSaveDelayEdit.TabIndex = 27;
+            //
+            // BackupRetentionLabel
+            //
+            BackupRetentionLabel.Appearance.Options.UseTextOptions = true;
+            BackupRetentionLabel.Appearance.TextOptions.HAlignment = DevExpress.Utils.HorzAlignment.Far;
+            BackupRetentionLabel.AutoSizeMode = DevExpress.XtraEditors.LabelAutoSizeMode.None;
+            BackupRetentionLabel.Location = new System.Drawing.Point(12, 307);
+            BackupRetentionLabel.Name = "BackupRetentionLabel";
+            BackupRetentionLabel.Size = new System.Drawing.Size(131, 13);
+            BackupRetentionLabel.Text = "Keep backups (days)";
+            //
+            // BackupRetentionEdit
+            //
+            BackupRetentionEdit.Location = new System.Drawing.Point(149, 304);
+            BackupRetentionEdit.MenuManager = ribbon;
+            BackupRetentionEdit.Name = "BackupRetentionEdit";
+            BackupRetentionEdit.Properties.IsFloatValue = false;
+            BackupRetentionEdit.Properties.MaxValue = int.MaxValue;
+            BackupRetentionEdit.Properties.Mask.EditMask = "d";
+            BackupRetentionEdit.Size = new System.Drawing.Size(100, 20);
+            BackupRetentionEdit.TabIndex = 78;
+            BackupRetentionEdit.ToolTip = "Keep backups for this many days in each database. Set to 0 to keep all backups.";
             // 
             // CheckVersionButton
             // 
@@ -3019,6 +3046,7 @@ namespace Server.Views
             ((System.ComponentModel.ISupportInitialize)MapPathEdit.Properties).EndInit();
             ((System.ComponentModel.ISupportInitialize)LazyLoadMapsEdit.Properties).EndInit();
             ((System.ComponentModel.ISupportInitialize)DBSaveDelayEdit.Properties).EndInit();
+            ((System.ComponentModel.ISupportInitialize)BackupRetentionEdit.Properties).EndInit();
             ((System.ComponentModel.ISupportInitialize)VersionPathEdit.Properties).EndInit();
             ((System.ComponentModel.ISupportInitialize)CheckVersionEdit.Properties).EndInit();
             xtraTabPage4.ResumeLayout(false);
@@ -3176,6 +3204,8 @@ namespace Server.Views
         private DevExpress.XtraEditors.LabelControl labelControl13;
         private DevExpress.XtraEditors.LabelControl labelControl10;
         private DevExpress.XtraEditors.TimeSpanEdit DBSaveDelayEdit;
+        private DevExpress.XtraEditors.SpinEdit BackupRetentionEdit;
+        private DevExpress.XtraEditors.LabelControl BackupRetentionLabel;
         private DevExpress.XtraEditors.SimpleButton CheckVersionButton;
         private DevExpress.XtraEditors.ButtonEdit VersionPathEdit;
         private DevExpress.XtraEditors.LabelControl labelControl5;

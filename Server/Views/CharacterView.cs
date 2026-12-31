@@ -1,18 +1,19 @@
-﻿using Server.Envir;
+﻿using MirDB;
+using Server.DBModels;
 
 namespace Server.Views
 {
-    public partial class CharacterView : DevExpress.XtraBars.Ribbon.RibbonForm
+    public partial class CharacterView : DevExpress.XtraBars.Ribbon.RibbonForm, IUserDatabaseView
     {
         public CharacterView()
         {
             InitializeComponent();
+        }
 
-            CharacterGridControl.DataSource = SEnvir.CharacterInfoList?.Binding;
-            AccountLookUpEdit.DataSource = SEnvir.AccountInfoList?.Binding;
-
-            CharacterGridView.OptionsSelection.MultiSelect = true;
-            CharacterGridView.OptionsSelection.MultiSelectMode = DevExpress.XtraGrid.Views.Grid.GridMultiSelectMode.CellSelect;
+        void IUserDatabaseView.BindUsers(Session session)
+        {
+            CharacterGridView.BindUsers<CharacterInfo>(session);
+            AccountLookUpEdit.DataSource = session.GetCollection<AccountInfo>().Binding;
         }
     }
 }

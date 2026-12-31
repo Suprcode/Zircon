@@ -27,17 +27,17 @@ namespace Server.Views
             SMain.SetUpView(CurrencyInfoImageGridView);
         }
 
-        public static void AddDefaultCurrencies()
+        public static void AddDefaultCurrencies(MirDB.Session session)
         {
             bool needSave = false;
 
             #region Gold
-            var gold = SMain.Session.GetCollection<CurrencyInfo>().Binding.FirstOrDefault(x => x.Type == CurrencyType.Gold);
-            var goldItem = SMain.Session.GetCollection<ItemInfo>().Binding.FirstOrDefault(x => x.ItemName == "Gold");
+            var gold = session.GetCollection<CurrencyInfo>().Binding.FirstOrDefault(x => x.Type == CurrencyType.Gold);
+            var goldItem = session.GetCollection<ItemInfo>().Binding.FirstOrDefault(x => x.ItemName == "Gold");
 
             if (goldItem == null)
             {
-                goldItem = SMain.Session.GetCollection<ItemInfo>().CreateNewObject();
+                goldItem = session.GetCollection<ItemInfo>().CreateNewObject();
                 goldItem.ItemName = "Gold";
                 goldItem.ItemType = ItemType.Currency;
                 goldItem.StackSize = 25000;
@@ -48,7 +48,7 @@ namespace Server.Views
 
             if (gold == null)
             {
-                gold = SMain.Session.GetCollection<CurrencyInfo>().CreateNewObject();
+                gold = session.GetCollection<CurrencyInfo>().CreateNewObject();
                 gold.Name = "Gold";
                 gold.Type = CurrencyType.Gold;
                 gold.Category = CurrencyCategory.Basic;
@@ -70,42 +70,42 @@ namespace Server.Views
 
             if (gold.Images.Count == 0)
             {
-                var image = SMain.Session.GetCollection<CurrencyInfoImage>().CreateNewObject();
+                var image = session.GetCollection<CurrencyInfoImage>().CreateNewObject();
                 image.Image = 120;
                 image.Amount = 0;
                 gold.Images.Add(image);
 
-                image = SMain.Session.GetCollection<CurrencyInfoImage>().CreateNewObject();
+                image = session.GetCollection<CurrencyInfoImage>().CreateNewObject();
                 image.Image = 121;
                 image.Amount = 100;
                 gold.Images.Add(image);
 
-                image = SMain.Session.GetCollection<CurrencyInfoImage>().CreateNewObject();
+                image = session.GetCollection<CurrencyInfoImage>().CreateNewObject();
                 image.Image = 122;
                 image.Amount = 200;
                 gold.Images.Add(image);
 
-                image = SMain.Session.GetCollection<CurrencyInfoImage>().CreateNewObject();
+                image = session.GetCollection<CurrencyInfoImage>().CreateNewObject();
                 image.Image = 123;
                 image.Amount = 500;
                 gold.Images.Add(image);
 
-                image = SMain.Session.GetCollection<CurrencyInfoImage>().CreateNewObject();
+                image = session.GetCollection<CurrencyInfoImage>().CreateNewObject();
                 image.Image = 124;
                 image.Amount = 1000;
                 gold.Images.Add(image);
 
-                image = SMain.Session.GetCollection<CurrencyInfoImage>().CreateNewObject();
+                image = session.GetCollection<CurrencyInfoImage>().CreateNewObject();
                 image.Image = 125;
                 image.Amount = 1000000;
                 gold.Images.Add(image);
 
-                image = SMain.Session.GetCollection<CurrencyInfoImage>().CreateNewObject();
+                image = session.GetCollection<CurrencyInfoImage>().CreateNewObject();
                 image.Image = 126;
                 image.Amount = 5000000;
                 gold.Images.Add(image);
 
-                image = SMain.Session.GetCollection<CurrencyInfoImage>().CreateNewObject();
+                image = session.GetCollection<CurrencyInfoImage>().CreateNewObject();
                 image.Image = 127;
                 image.Amount = 10000000;
                 gold.Images.Add(image);
@@ -115,11 +115,11 @@ namespace Server.Views
             #endregion
 
             #region GameGold
-            var gameGold = SMain.Session.GetCollection<CurrencyInfo>().Binding.FirstOrDefault(x => x.Type == CurrencyType.GameGold);
+            var gameGold = session.GetCollection<CurrencyInfo>().Binding.FirstOrDefault(x => x.Type == CurrencyType.GameGold);
 
             if (gameGold == null)
             {
-                gameGold = SMain.Session.GetCollection<CurrencyInfo>().CreateNewObject();
+                gameGold = session.GetCollection<CurrencyInfo>().CreateNewObject();
                 gameGold.Name = "Game Gold";
                 gameGold.Type = CurrencyType.GameGold;
                 gameGold.Category = CurrencyCategory.Other;
@@ -134,11 +134,11 @@ namespace Server.Views
             #endregion
 
             #region HuntGold
-            var huntGold = SMain.Session.GetCollection<CurrencyInfo>().Binding.FirstOrDefault(x => x.Type == CurrencyType.HuntGold);
+            var huntGold = session.GetCollection<CurrencyInfo>().Binding.FirstOrDefault(x => x.Type == CurrencyType.HuntGold);
 
             if (huntGold == null)
             {
-                huntGold = SMain.Session.GetCollection<CurrencyInfo>().CreateNewObject();
+                huntGold = session.GetCollection<CurrencyInfo>().CreateNewObject();
                 huntGold.Name = "Hunt Gold";
                 huntGold.Type = CurrencyType.HuntGold;
                 huntGold.Category = CurrencyCategory.Other;
@@ -153,12 +153,12 @@ namespace Server.Views
             #endregion
 
             #region FamePoint
-            var fp = SMain.Session.GetCollection<CurrencyInfo>().Binding.FirstOrDefault(x => x.Type == CurrencyType.FP);
-            var fpItem = SMain.Session.GetCollection<ItemInfo>().Binding.FirstOrDefault(x => x.ItemName == "Fame Point");
+            var fp = session.GetCollection<CurrencyInfo>().Binding.FirstOrDefault(x => x.Type == CurrencyType.FP);
+            var fpItem = session.GetCollection<ItemInfo>().Binding.FirstOrDefault(x => x.ItemName == "Fame Point");
 
             if (fpItem == null)
             {
-                fpItem = SMain.Session.GetCollection<ItemInfo>().CreateNewObject();
+                fpItem = session.GetCollection<ItemInfo>().CreateNewObject();
                 fpItem.ItemName = "Fame Point";
                 fpItem.ItemType = ItemType.Currency;
                 fpItem.StackSize = 25000;
@@ -169,7 +169,7 @@ namespace Server.Views
 
             if (fp == null)
             {
-                fp = SMain.Session.GetCollection<CurrencyInfo>().CreateNewObject();
+                fp = session.GetCollection<CurrencyInfo>().CreateNewObject();
                 fp.Name = "Fame Point";
                 fp.Abbreviation = "FP";
                 fp.Type = CurrencyType.FP;
@@ -180,12 +180,12 @@ namespace Server.Views
             #endregion
 
             #region ContributionPoint
-            var cp = SMain.Session.GetCollection<CurrencyInfo>().Binding.FirstOrDefault(x => x.Type == CurrencyType.CP);
-            var cpItem = SMain.Session.GetCollection<ItemInfo>().Binding.FirstOrDefault(x => x.ItemName == "Contribution Point");
+            var cp = session.GetCollection<CurrencyInfo>().Binding.FirstOrDefault(x => x.Type == CurrencyType.CP);
+            var cpItem = session.GetCollection<ItemInfo>().Binding.FirstOrDefault(x => x.ItemName == "Contribution Point");
 
             if (cpItem == null)
             {
-                cpItem = SMain.Session.GetCollection<ItemInfo>().CreateNewObject();
+                cpItem = session.GetCollection<ItemInfo>().CreateNewObject();
                 cpItem.ItemName = "Contribution Point";
                 cpItem.ItemType = ItemType.Currency;
                 cpItem.StackSize = 25000;
@@ -195,7 +195,7 @@ namespace Server.Views
 
             if (cp == null)
             {
-                cp = SMain.Session.GetCollection<CurrencyInfo>().CreateNewObject();
+                cp = session.GetCollection<CurrencyInfo>().CreateNewObject();
                 cp.Name = "Contribution Point";
                 cp.Abbreviation = "CP";
                 cp.Type = CurrencyType.CP;
@@ -206,7 +206,7 @@ namespace Server.Views
             #endregion
 
             //Make sure all the items used are currency items
-            foreach (var currency in SMain.Session.GetCollection<CurrencyInfo>().Binding)
+            foreach (var currency in session.GetCollection<CurrencyInfo>().Binding)
             {
                 if (currency.DropItem != null)
                 {
@@ -216,7 +216,7 @@ namespace Server.Views
 
             if (needSave)
             {
-                SMain.Session.Save(true);
+                session.Save(true);
             }
         }
 

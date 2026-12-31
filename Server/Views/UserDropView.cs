@@ -1,21 +1,22 @@
-﻿using DevExpress.XtraGrid.Views.Grid;
-using Server.Envir;
+﻿using Library.SystemModels;
+using MirDB;
+using Server.DBModels;
 
 namespace Server.Views
 {
-    public partial class UserDropView : DevExpress.XtraEditors.XtraForm
+    public partial class UserDropView : DevExpress.XtraEditors.XtraForm, IUserDatabaseView
     {
         public UserDropView()
         {
             InitializeComponent();
+        }
 
-            UserDropGridControl.DataSource = SEnvir.UserDropList?.Binding;
+        void IUserDatabaseView.BindUsers(Session session)
+        {
+            UserDropGridView.BindUsers<UserDrop>(session);
 
-            AccountLookUpEdit.DataSource = SEnvir.AccountInfoList?.Binding;
-            ItemLookUpEdit.DataSource = SEnvir.ItemInfoList?.Binding;
-
-            UserDropGridView.OptionsSelection.MultiSelect = true;
-            UserDropGridView.OptionsSelection.MultiSelectMode = GridMultiSelectMode.CellSelect;
+            AccountLookUpEdit.DataSource = session.GetCollection<AccountInfo>().Binding;
+            ItemLookUpEdit.DataSource = session.GetCollection<ItemInfo>().Binding;
         }
     }
 }
