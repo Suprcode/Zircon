@@ -1,19 +1,19 @@
-﻿using DevExpress.XtraGrid.Views.Grid;
-using Server.Envir;
+﻿using MirDB;
+using Server.DBModels;
 
 namespace Server.Views
 {
-    public partial class GameGoldPaymentView : DevExpress.XtraEditors.XtraForm
+    public partial class GameGoldPaymentView : DevExpress.XtraEditors.XtraForm, IUserDatabaseView
     {
         public GameGoldPaymentView()
         {
             InitializeComponent();
+        }
 
-            GameGoldPaymentGridControl.DataSource = SEnvir.GameGoldPaymentList?.Binding;
-            AccountLookUpEdit.DataSource = SEnvir.AccountInfoList?.Binding;
-
-            GameGoldPaymentGridView.OptionsSelection.MultiSelect = true;
-            GameGoldPaymentGridView.OptionsSelection.MultiSelectMode = GridMultiSelectMode.CellSelect;
+        void IUserDatabaseView.BindUsers(Session session)
+        {
+            GameGoldPaymentGridView.BindUsers<GameGoldPayment>(session);
+            AccountLookUpEdit.DataSource = session.GetCollection<AccountInfo>().Binding;
         }
     }
 }

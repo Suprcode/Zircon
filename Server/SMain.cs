@@ -98,17 +98,8 @@ namespace Server
 
             ShowView(typeof(SystemLogView));
 
-            Session = new Session(SessionMode.System)
-            {
-                BackUpDelay = 60
-            };
-
-            Session.Initialize(
-                Assembly.GetAssembly(typeof(ItemInfo)), // returns assembly LibraryCore
-                Assembly.GetAssembly(typeof(AccountInfo)) // returns assembly ServerLibrary
-            );
-
-            CurrencyInfoView.AddDefaultCurrencies();
+            Session = OpenEditor(ServerDatabase.Current);
+            UpdateDatabaseButton();
 
             SetupPlugin();
 
@@ -153,34 +144,44 @@ namespace Server
 
         private void ShowView(Type type)
         {
+            foreach (Control item in Windows)
+                if (item.GetType() == type)
+                {
+                    tabbedView1.ActivateDocument(item);
+                    return;
+                }
+
+            Form view = (Form)Activator.CreateInstance(type);
             try
             {
-                foreach (Control item in Windows)
-                    if (item.GetType() == type)
-                    {
-                        tabbedView1.ActivateDocument(item);
-                        return;
-                    }
+                if (view is IUserDatabaseView userView)
+                    userView.BindUsers(GetUserSession());
 
-                Form view = (Form)Activator.CreateInstance(type);
                 view.MdiParent = this;
                 view.Disposed += View_Disposed;
                 view.Tag = type.Name;
                 Windows.Add(view);
                 view.Show();
             }
-            finally
-            { }
+            catch (Exception ex)
+            {
+                view.Dispose();
+                if (view is not IUserDatabaseView) throw;
+                ReportUserDatabaseError(ex);
+            }
         }
 
         private void View_Disposed(object sender, EventArgs e)
         {
             Windows.Remove((Control)sender);
+            if (sender is IUserDatabaseView && !Windows.OfType<IUserDatabaseView>().Any())
+                userSession = null;
         }
 
         private void InterfaceTimer_Tick(object sender, EventArgs e)
         {
             UpdateInterface();
+            RefreshUserViews();
 
             if (!SEnvir.Started && SEnvir.EnvirThread == null)
                 InterfaceTimer.Enabled = false;
@@ -188,7 +189,8 @@ namespace Server
 
         private void UpdateInterface()
         {
-            StartServerButton.Enabled = SEnvir.EnvirThread == null;
+            StartServerButton.Enabled = DatabaseButton.Enabled = CanSwitchDatabase;
+            ResetTestingButton.Enabled = Config.UseTestingDatabase && CanSwitchDatabase;
             StopServerButton.Enabled = SEnvir.Started;
 
             ConnectionLabel.Caption = string.Format(@"Connections: {0:#,##0}", SEnvir.Connections.Count);
@@ -244,6 +246,8 @@ namespace Server
 
         private void StartServerButton_ItemClick(object sender, DevExpress.XtraBars.ItemClickEventArgs e)
         {
+            if (!CanSwitchDatabase) return;
+
             try
             {
                 InterfaceTimer.Enabled = true;
@@ -344,15 +348,7 @@ namespace Server
             if (typeof(T).GetCustomAttribute<UserObjectAttribute>() != null) return;
             if (!UserDatabaseReferencesType(typeof(T))) return;
 
-            Session userSession = new Session(SessionMode.Users)
-            {
-                BackUpDelay = Session.BackUpDelay,
-            };
-
-            userSession.Initialize(
-                Assembly.GetAssembly(typeof(ItemInfo)),
-                Assembly.GetAssembly(typeof(AccountInfo))
-            );
+            Session userSession = ServerDatabase.Current.Open(SessionMode.Users);
 
             DBCollection<T> userCollection = userSession.GetCollection<T>();
 
@@ -408,7 +404,7 @@ namespace Server
 
         private static void DeleteRows_KeyDown(object sender, KeyEventArgs e)
         {
-            if (e.KeyCode != Keys.Delete) return;
+            if (e.KeyCode != Keys.Delete || !((GridView)sender).OptionsBehavior.Editable) return;
 
             if (XtraMessageBox.Show("Delete rows?", "Confirmation", MessageBoxButtons.YesNo) != DialogResult.Yes)
                 return;
@@ -428,7 +424,7 @@ namespace Server
         }
         private static void PasteData_KeyPress(object sender, KeyPressEventArgs e)
         {
-            if (e.KeyChar == 0x16)
+            if (e.KeyChar == 0x16 && ((GridView)sender).OptionsBehavior.Editable)
             {
                 e.Handled = true;
 

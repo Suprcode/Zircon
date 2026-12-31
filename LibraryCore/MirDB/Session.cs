@@ -2,6 +2,7 @@
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
+using System.Globalization;
 using System.IO;
 using System.IO.Compression;
 using System.Linq;
@@ -18,6 +19,9 @@ namespace MirDB
         public const string TempExtension = @".TMP";
         public const string CompressExtension = @".gz";
         public const string SystemDatabaseInfoName = "System";
+        private const string BackupTimestampFormat = "yyyy-MM-dd HH-mm";
+        private const string SnapshotTimestampFormat = "yyyy-MM-dd HH-mm-ss-fffffff";
+        private static readonly string[] BackupTimestampFormats = [BackupTimestampFormat, SnapshotTimestampFormat];
         private static readonly Regex SystemVersionRegex = new Regex(@"^(?<year>\d{4})\.(?<month>\d{2})\.(?<day>\d{2})\.(?<count>\d+)$", RegexOptions.Compiled);
 
         public string Root { get; }
@@ -25,16 +29,18 @@ namespace MirDB
 
         public bool BackUp { get; set; } = true;
         public int BackUpDelay { get; set; }
+        public int BackupRetentionDays { get; set; }
+        public Action<string> BackupWarning { get; set; }
         private string BackupRoot { get; }
 
         public string SystemPath => Root + "System" + Extension;
-        public string SystemBackupPath => BackupRoot + @"System\";
+        public string SystemBackupPath => Path.Combine(BackupRoot, "System") + Path.DirectorySeparatorChar;
         public byte[] SystemHeader;
         public bool SystemDatabaseExists { get; private set; }
         public string SystemDatabaseVersion { get; private set; }
 
         public string UsersPath => Root + "Users" + Extension;
-        public string UsersBackupPath => BackupRoot + @"Users\";
+        public string UsersBackupPath => Path.Combine(BackupRoot, "Users") + Path.DirectorySeparatorChar;
 
         public Assembly[] Assemblies { get; private set; }
 
@@ -105,7 +111,7 @@ namespace MirDB
 
             InitializeSystem();
 
-            if ((Mode & SessionMode.Users) == SessionMode.Users)
+            if ((Mode & (SessionMode.Users | SessionMode.ReadOnly)) != 0)
                 InitializeUsers();
 
             Parallel.ForEach(Relationships, x => x.Value.ConsumeKeys(this));
@@ -151,7 +157,8 @@ namespace MirDB
 
             if (!SystemDatabaseExists) return;
 
-            using (BinaryReader reader = Library.Encryption.GetReader(File.OpenRead(SystemPath)))
+            using (FileStream file = File.OpenRead(SystemPath))
+            using (BinaryReader reader = Library.Encryption.GetReader(file))
             {
                 int count = reader.ReadInt32();
 
@@ -205,7 +212,8 @@ namespace MirDB
 
             if (!File.Exists(UsersPath)) return;
 
-            using (BinaryReader reader = Library.Encryption.GetReader(File.OpenRead(UsersPath)))
+            using (FileStream file = File.OpenRead(UsersPath))
+            using (BinaryReader reader = Library.Encryption.GetReader(file))
             {
                 int count = reader.ReadInt32();
 
@@ -291,23 +299,7 @@ namespace MirDB
                 }
             }
 
-            if (BackUp && !Directory.Exists(SystemBackupPath))
-                Directory.CreateDirectory(SystemBackupPath);
-
-            if (File.Exists(SystemPath))
-            {
-                if (BackUp)
-                {
-                    using (FileStream sourceStream = File.OpenRead(SystemPath))
-                    using (FileStream destStream = File.Create(SystemBackupPath + "System " + ToBackUpFileName(DateTime.UtcNow) + Extension + CompressExtension))
-                    using (GZipStream compress = new GZipStream(destStream, CompressionMode.Compress))
-                        sourceStream.CopyTo(compress);
-                }
-
-                File.Delete(SystemPath);
-            }
-
-            File.Move(SystemPath + TempExtension, SystemPath);
+            ReplaceDatabase(SystemPath, SystemBackupPath, SystemPath + TempExtension);
         }
         private void SaveUsers(bool usersChanged)
         {
@@ -330,23 +322,79 @@ namespace MirDB
                     writer.Write(data);
                 }
             }
-            if (BackUp && !Directory.Exists(UsersBackupPath))
-                Directory.CreateDirectory(UsersBackupPath);
+            ReplaceDatabase(UsersPath, UsersBackupPath, UsersPath + TempExtension);
+        }
 
-            if (File.Exists(UsersPath))
+        public void ReplaceSystemDatabase(byte[] data)
+        {
+            string temporaryPath = SystemPath + ".sync" + TempExtension;
+            File.WriteAllBytes(temporaryPath, data);
+            ReplaceDatabase(SystemPath, SystemBackupPath, temporaryPath);
+        }
+
+        private void ReplaceDatabase(string path, string backupDirectory, string temporaryPath)
+        {
+            if (BackUp)
+                BackupFile(path, backupDirectory, DateTime.UtcNow, false);
+
+            File.Move(temporaryPath, path, true);
+        }
+
+        // Give both files the same timestamp, separate from the rolling save interval.
+        public void BackupDatabases()
+        {
+            DateTime now = DateTime.UtcNow;
+            BackupFile(SystemPath, SystemBackupPath, now, true);
+            BackupFile(UsersPath, UsersBackupPath, now, true);
+        }
+
+        private void BackupFile(string path, string directory, DateTime now, bool snapshot)
+        {
+            Directory.CreateDirectory(directory);
+            if (!File.Exists(path)) return;
+
+            string prefix = Path.GetFileNameWithoutExtension(path) + " ";
+            string timestamp = snapshot ? now.ToString(SnapshotTimestampFormat, CultureInfo.InvariantCulture) : ToBackUpFileName(now);
+            string archive = Path.Combine(directory, prefix + timestamp + Extension + CompressExtension);
+            using (FileStream sourceStream = File.OpenRead(path))
+            using (FileStream destStream = File.Create(archive + TempExtension))
+            using (GZipStream compress = new GZipStream(destStream, CompressionMode.Compress))
+                sourceStream.CopyTo(compress);
+
+            File.Move(archive + TempExtension, archive, overwrite: !snapshot);
+            PruneBackups(directory, prefix, now);
+        }
+
+        private void PruneBackups(string directory, string prefix, DateTime now)
+        {
+            int days = BackupRetentionDays;
+            if (days <= 0) return;
+
+            const string suffix = Extension + CompressExtension;
+            try
             {
-                if (BackUp)
+                foreach (string file in Directory.EnumerateFiles(directory, prefix + "*" + suffix))
                 {
-                    using (FileStream sourceStream = File.OpenRead(UsersPath))
-                    using (FileStream destStream = File.Create(UsersBackupPath + "Users " + ToBackUpFileName(DateTime.UtcNow) + Extension + CompressExtension))
-                    using (GZipStream compress = new GZipStream(destStream, CompressionMode.Compress))
-                        sourceStream.CopyTo(compress);
+                    string name = Path.GetFileName(file);
+                    if (!name.StartsWith(prefix, StringComparison.Ordinal) || !name.EndsWith(suffix, StringComparison.Ordinal)) continue;
+                    if (!DateTime.TryParseExact(name[prefix.Length..^suffix.Length], BackupTimestampFormats,
+                        CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal | DateTimeStyles.AdjustToUniversal, out DateTime timestamp)) continue;
+                    if ((now - timestamp).TotalDays <= days) continue;
+
+                    try
+                    {
+                        File.Delete(file);
+                    }
+                    catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+                    {
+                        BackupWarning?.Invoke($"Could not remove old backup {file}: {ex.Message}");
+                    }
                 }
-
-                File.Delete(UsersPath);
             }
-
-            File.Move(UsersPath + TempExtension, UsersPath);
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                BackupWarning?.Invoke($"Could not check old backups in {directory}: {ex.Message}");
+            }
         }
 
         public DBCollection<T> GetCollection<T>() where T : DBObject, new()
@@ -435,11 +483,6 @@ namespace MirDB
         internal T CreateObject<T>() where T : DBObject, new()
         {
             return (T)Collections[typeof(T)].CreateObject();
-        }
-
-        private static string ToFileName(DateTime time)
-        {
-            return $"{time.Year:0000}-{time.Month:00}-{time.Day:00} {time.Hour:00}-{time.Minute:00}";
         }
 
         private bool HasSystemChanges()
@@ -540,12 +583,10 @@ namespace MirDB
 
         public string ToBackUpFileName(DateTime time)
         {
-            if (BackUpDelay == 0)
-                return ToFileName(time);
+            if (BackUpDelay > 0)
+                time = new DateTime(time.Ticks - (time.Ticks % (BackUpDelay * TimeSpan.TicksPerMinute)));
 
-            time = new DateTime(time.Ticks - (time.Ticks % (BackUpDelay * TimeSpan.TicksPerMinute)));
-
-            return $"{time.Year:0000}-{time.Month:00}-{time.Day:00} {time.Hour:00}-{time.Minute:00}";
+            return time.ToString(BackupTimestampFormat, CultureInfo.InvariantCulture);
         }
 
         internal void Delete(DBObject ob)

@@ -5,7 +5,6 @@ using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.IO;
-using System.IO.Compression;
 using System.Net;
 using System.Net.Http;
 using System.Text;
@@ -37,19 +36,20 @@ namespace Server.Envir
             [100M] = 12000,
         };
 
-        public const string VerifiedPath = @".\Database\Store\Verified\",
-            InvalidPath = @".\Database\Store\Invalid\",
-            CompletePath = @".\Database\Store\Complete\";
+        public static string VerifiedPath => Path.Combine(ServerDatabase.Current.Root, "Store", "Verified");
+        public static string InvalidPath => Path.Combine(ServerDatabase.Current.Root, "Store", "Invalid");
+        public static string CompletePath => Path.Combine(ServerDatabase.Current.Root, "Store", "Complete");
 
         private static HttpListener BuyListener, IPNListener;
         public static ConcurrentQueue<IPNMessage> Messages = new ConcurrentQueue<IPNMessage>();
         public static List<IPNMessage> PaymentList = new List<IPNMessage>(), HandledPayments = new List<IPNMessage>();
 
-        static WebServer()
+        public static void StartWebServer(bool log = true)
         {
+            // Pending payments belong to the Users.db that received them.
             Messages = new ConcurrentQueue<IPNMessage>();
-
             PaymentList.Clear();
+            HandledPayments.Clear();
 
             if (Directory.Exists(VerifiedPath))
             {
@@ -58,10 +58,7 @@ namespace Server.Envir
                 foreach (string file in files)
                     Messages.Enqueue(new IPNMessage { FileName = file, Message = File.ReadAllText(file), Verified = true });
             }
-        }
 
-        public static void StartWebServer(bool log = true)
-        {
             if (!Config.EnableWebServer) return;
 
             try
@@ -203,6 +200,7 @@ namespace Server.Envir
                     return;
                 }
 
+                Session session = SEnvir.Session;
                 SEnvir.Log($"Starting remote syncronization...");
 
                 var buffer = new byte[context.Request.ContentLength64];
@@ -213,23 +211,9 @@ namespace Server.Envir
                 while ((length = context.Request.InputStream.Read(buffer, offset, offset + bufferSize > buffer.Length ? buffer.Length - offset : bufferSize)) > 0)
                     offset += length;
 
-                if (SEnvir.Session.BackUp && !Directory.Exists(SEnvir.Session.SystemBackupPath))
-                    Directory.CreateDirectory(SEnvir.Session.SystemBackupPath);
-
-                if (File.Exists(SEnvir.Session.SystemPath))
-                {
-                    if (SEnvir.Session.BackUp)
-                    {
-                        using (FileStream sourceStream = File.OpenRead(SEnvir.Session.SystemPath))
-                        using (FileStream destStream = File.Create(SEnvir.Session.SystemBackupPath + "System " + SEnvir.Session.ToBackUpFileName(DateTime.UtcNow) + Session.Extension + Session.CompressExtension))
-                        using (GZipStream compress = new GZipStream(destStream, CompressionMode.Compress))
-                            sourceStream.CopyTo(compress);
-                    }
-
-                    File.Delete(SEnvir.Session.SystemPath);
-                }
-
-                File.WriteAllBytes(SEnvir.Session.SystemPath, buffer);
+                if (session == null || session != SEnvir.Session || offset != buffer.Length)
+                    throw new InvalidOperationException("System database sync interrupted.");
+                session.ReplaceSystemDatabase(buffer);
 
                 context.Response.StatusCode = 200;
 
@@ -387,6 +371,8 @@ namespace Server.Envir
                 if (IPNListener == null || !IPNListener.IsListening) return;
 
                 HttpListenerContext context = IPNListener.EndGetContext(result);
+                var messages = Messages;
+                string verifiedPath = VerifiedPath, invalidPath = InvalidPath;
 
                 string rawMessage;
                 using (StreamReader readStream = new StreamReader(context.Request.InputStream, Encoding.UTF8))
@@ -411,19 +397,15 @@ namespace Server.Envir
 
                         IPNMessage message = new IPNMessage { Message = rawMessage, Verified = await response.Content.ReadAsStringAsync() == verified };
 
-                        if (!Directory.Exists(VerifiedPath))
-                            Directory.CreateDirectory(VerifiedPath);
-
-                        if (!Directory.Exists(InvalidPath))
-                            Directory.CreateDirectory(InvalidPath);
-
-                        string path = (message.Verified ? VerifiedPath : InvalidPath) + Path.GetRandomFileName();
+                        string directory = message.Verified ? verifiedPath : invalidPath;
+                        Directory.CreateDirectory(directory);
+                        string path = Path.Combine(directory, Path.GetRandomFileName());
 
                         File.WriteAllText(path, message.Message);
 
                         message.FileName = path;
 
-                        Messages.Enqueue(message);
+                        messages.Enqueue(message);
                     }
                 });
 
@@ -490,7 +472,7 @@ namespace Server.Envir
                 if (!Directory.Exists(CompletePath))
                     Directory.CreateDirectory(CompletePath);
 
-                File.Move(message.FileName, CompletePath + Path.GetFileName(message.FileName) + ".txt");
+                File.Move(message.FileName, Path.Combine(CompletePath, Path.GetFileName(message.FileName) + ".txt"));
                 PaymentList.Remove(message);
             }
             HandledPayments.Clear();

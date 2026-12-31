@@ -1,19 +1,19 @@
-﻿using DevExpress.XtraGrid.Views.Grid;
-using Server.Envir;
+﻿using MirDB;
+using Server.DBModels;
 
 namespace Server.Views
 {
-    public partial class AccountView : DevExpress.XtraEditors.XtraForm
+    public partial class AccountView : DevExpress.XtraEditors.XtraForm, IUserDatabaseView
     {
         public AccountView()
         {
             InitializeComponent();
+        }
 
-            AccountGridControl.DataSource = SEnvir.AccountInfoList?.Binding;
-            AccountLookUpEdit.DataSource = SEnvir.AccountInfoList?.Binding;
-
-            AccountGridView.OptionsSelection.MultiSelect = true;
-            AccountGridView.OptionsSelection.MultiSelectMode = GridMultiSelectMode.CellSelect;
+        void IUserDatabaseView.BindUsers(Session session)
+        {
+            AccountGridView.BindUsers<AccountInfo>(session);
+            AccountLookUpEdit.DataSource = session.GetCollection<AccountInfo>().Binding;
         }
     }
 }

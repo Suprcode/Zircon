@@ -8,7 +8,9 @@ namespace MirDB
         None = 0,
         System = 1,
         Users = 2,
-        Both = System | Users
+        Both = System | Users,
+        // Load both System.db and Users.db without enabling saves or migration write-back.
+        ReadOnly = 4
     }
 
     [AttributeUsage(AttributeTargets.Class)]

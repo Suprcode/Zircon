@@ -439,15 +439,8 @@ namespace Server.Envir
         {
             Random = new Random();
 
-            Session = new Session(SessionMode.Users)
-            {
-                BackUpDelay = 60,
-            };
-
-            Session.Initialize(
-                Assembly.GetAssembly(typeof(ItemInfo)), // returns assembly LibraryCore
-                Assembly.GetAssembly(typeof(AccountInfo)) // returns assembly ServerLibrary
-            );
+            Session = ServerDatabase.Current.Open(SessionMode.Users);
+            Log($"Loaded {ServerDatabase.Current.Name} database.");
 
             MapInfoList = Session.GetCollection<MapInfo>();
             InstanceInfoList = Session.GetCollection<InstanceInfo>();
@@ -1331,6 +1324,11 @@ namespace Server.Envir
             WeaponCraftStatInfoList = null;
             BundleInfoList = null;
             LootBoxInfoList = null;
+            MilestoneInfoList = null;
+            CraftingLevelInfoList = null;
+            CraftingRecipeInfoList = null;
+            Globals.CraftingLevelInfoList = null;
+            Globals.CraftingRecipeInfoList = null;
             UserMilestoneLogList = null;
             UserMilestoneList = null;
 
