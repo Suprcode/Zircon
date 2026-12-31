@@ -669,7 +669,7 @@ namespace Client.Scenes.Views
             {
 
                 if (CEnvir.LibraryList.TryGetValue(LibraryFile.ProgUse, out lib))
-                    lib.Draw(1160, x + 70, y + 160, HairColour.BackColour, true, 1F, ImageType.Image);
+                    lib.DrawHair(1160, x + 70, y + 160, HairColour.BackColour);
             }
 
             if (CEnvir.LibraryList.TryGetValue(LibraryFile.Equip, out lib))
@@ -682,7 +682,7 @@ namespace Client.Scenes.Views
             if (HairNumberBox.Value == 0) return;
 
             if (CEnvir.LibraryList.TryGetValue(LibraryFile.ProgUse, out lib))
-                lib.Draw(hair + (int)HairNumberBox.Value - 1, x + 70, y + 160, HairColour.BackColour, true, 1F, ImageType.Overlay);
+                lib.DrawHair(hair + (int)HairNumberBox.Value - 1, x + 70, y + 160, HairColour.BackColour);
 
         }
 

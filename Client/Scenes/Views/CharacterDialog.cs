@@ -154,14 +154,6 @@ namespace Client.Scenes.Views
             }
         }
 
-        private bool HideBody
-        {
-            get
-            {
-                return Grid[(int)EquipmentSlot.Costume]?.Item?.Info != null;
-            }
-        }
-
         private bool HideWeapon
         {
             get
@@ -2619,22 +2611,14 @@ namespace Client.Scenes.Views
 
             if (!CEnvir.LibraryList.TryGetValue(LibraryFile.ProgUse, out MirLibrary library)) return;
 
-            if (!HideBody)
+            if (costume == null && Class == MirClass.Assassin && Gender == MirGender.Female && HairType == 1 && Grid[(int)EquipmentSlot.Helmet].Item == null)
+                library.DrawHair(1160, DisplayArea.X + x, DisplayArea.Y + y, HairColour);
+
+            // Armour and costume portraits already include the body.
+            if (armour == null && costume == null)
             {
-                if (Class == MirClass.Assassin && Gender == MirGender.Female && HairType == 1 && Grid[(int)EquipmentSlot.Helmet].Item == null)
-                    library.Draw(1160, DisplayArea.X + x, DisplayArea.Y + y, HairColour, true, 1F, ImageType.Image);
-
                 int index = Gender == MirGender.Male ? 0 : 1;
-
-                switch (Gender)
-                {
-                    case MirGender.Male:
-                        library.Draw(index, DisplayArea.X + x, DisplayArea.Y + y, Color.White, true, 1F, ImageType.Image);
-                        break;
-                    case MirGender.Female:
-                        library.Draw(index, DisplayArea.X + x, DisplayArea.Y + y, Color.White, true, 1F, ImageType.Image);
-                        break;
-                }
+                library.Draw(index, DisplayArea.X + x, DisplayArea.Y + y, Color.White, true, 1F, ImageType.Image);
             }
 
             if (CEnvir.LibraryList.TryGetValue(LibraryFile.Equip, out library))
@@ -2733,10 +2717,10 @@ namespace Client.Scenes.Views
                         switch (Gender)
                         {
                             case MirGender.Male:
-                                library.Draw(60 + HairType - 1, DisplayArea.X + x, DisplayArea.Y + y, HairColour, true, 1F, ImageType.Image);
+                                library.DrawHair(60 + HairType - 1, DisplayArea.X + x, DisplayArea.Y + y, HairColour);
                                 break;
                             case MirGender.Female:
-                                library.Draw(80 + HairType - 1, DisplayArea.X + x, DisplayArea.Y + y, HairColour, true, 1F, ImageType.Image);
+                                library.DrawHair(80 + HairType - 1, DisplayArea.X + x, DisplayArea.Y + y, HairColour);
                                 break;
                         }
                         break;
@@ -2744,10 +2728,10 @@ namespace Client.Scenes.Views
                         switch (Gender)
                         {
                             case MirGender.Male:
-                                library.Draw(1100 + HairType - 1, DisplayArea.X + x, DisplayArea.Y + y, HairColour, true, 1F, ImageType.Image);
+                                library.DrawHair(1100 + HairType - 1, DisplayArea.X + x, DisplayArea.Y + y, HairColour);
                                 break;
                             case MirGender.Female:
-                                library.Draw(1120 + HairType - 1, DisplayArea.X + x, DisplayArea.Y + y, HairColour, true, 1F, ImageType.Image);
+                                library.DrawHair(1120 + HairType - 1, DisplayArea.X + x, DisplayArea.Y + y, HairColour);
                                 break;
                         }
                         break;
