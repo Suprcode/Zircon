@@ -248,7 +248,8 @@ namespace Client.Models
 
         public MirLibrary ShieldLibrary;
         public int ShieldShape;
-        public int ShieldFrame => DrawFrame + (ShieldShape % 10) * ArmourShapeOffSet + ArmourShift;
+        // Both classes share shield libraries indexed by unshifted draw frame.
+        public int ShieldFrame => DrawFrame + (ShieldShape % 10) * 5000;
 
         public MirLibrary BodyLibrary;
         public int ArmourShapeOffSet;
@@ -1146,7 +1147,7 @@ namespace Client.Models
                     image = HairLibrary.GetImage(HairFrame);
                     if (HairType > 0 && image != null)
                     {
-                        HairLibrary.Draw(HairFrame, DrawX, DrawY, HairColour, true, 1F, ImageType.Image);
+                        HairLibrary.DrawHair(HairFrame, DrawX, DrawY, HairColour, image);
 
                         l = Math.Min(l, DrawX + image.OffSetX);
                         t = Math.Min(t, DrawY + image.OffSetY);

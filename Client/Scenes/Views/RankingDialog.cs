@@ -958,7 +958,7 @@ namespace Client.Scenes.Views
             if (!HideHead)
             {
                 if (Class == MirClass.Assassin && Gender == MirGender.Female && HairType == 1 && helmet == null)
-                    library.Draw(1160, InspectPanel.DisplayArea.X + x, InspectPanel.DisplayArea.Y + y, HairColour, true, 1F, ImageType.Image);
+                    library.DrawHair(1160, InspectPanel.DisplayArea.X + x, InspectPanel.DisplayArea.Y + y, HairColour);
             }
 
             if (!HideBody)
@@ -1053,10 +1053,10 @@ namespace Client.Scenes.Views
                         switch (Gender)
                         {
                             case MirGender.Male:
-                                library.Draw(60 + HairType - 1, InspectPanel.DisplayArea.X + x, InspectPanel.DisplayArea.Y + y, HairColour, true, 1F, ImageType.Image);
+                                library.DrawHair(60 + HairType - 1, InspectPanel.DisplayArea.X + x, InspectPanel.DisplayArea.Y + y, HairColour);
                                 break;
                             case MirGender.Female:
-                                library.Draw(80 + HairType - 1, InspectPanel.DisplayArea.X + x, InspectPanel.DisplayArea.Y + y, HairColour, true, 1F, ImageType.Image);
+                                library.DrawHair(80 + HairType - 1, InspectPanel.DisplayArea.X + x, InspectPanel.DisplayArea.Y + y, HairColour);
                                 break;
                         }
                         break;
@@ -1064,10 +1064,10 @@ namespace Client.Scenes.Views
                         switch (Gender)
                         {
                             case MirGender.Male:
-                                library.Draw(1100 + HairType - 1, InspectPanel.DisplayArea.X + x, InspectPanel.DisplayArea.Y + y, HairColour, true, 1F, ImageType.Image);
+                                library.DrawHair(1100 + HairType - 1, InspectPanel.DisplayArea.X + x, InspectPanel.DisplayArea.Y + y, HairColour);
                                 break;
                             case MirGender.Female:
-                                library.Draw(1120 + HairType - 1, InspectPanel.DisplayArea.X + x, InspectPanel.DisplayArea.Y + y, HairColour, true, 1F, ImageType.Image);
+                                library.DrawHair(1120 + HairType - 1, InspectPanel.DisplayArea.X + x, InspectPanel.DisplayArea.Y + y, HairColour);
                                 break;
                         }
                         break;
