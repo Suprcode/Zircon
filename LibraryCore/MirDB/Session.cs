@@ -614,7 +614,8 @@ namespace MirDB
                         continue;
                     }
 
-                    property.SetValue(ob, null);
+                    if (property.CanWrite)
+                        property.SetValue(ob, null);
                     continue;
                 }
 
