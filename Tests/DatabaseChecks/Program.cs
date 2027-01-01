@@ -28,6 +28,7 @@ internal static class Program
             ConfigReader.Load(typeof(Config).Assembly);
             Check(Config.BackupRetentionDays == 30, "default retention");
             RunChecks(root);
+            VerifyMapDeletion();
             Console.WriteLine("Database checks passed.");
         }
         finally
@@ -248,6 +249,41 @@ internal static class Program
         Config.BackupRetentionDays = 30;
         ConfigReader.Load(typeof(Config).Assembly);
         Check(Config.UseTestingDatabase && Config.BackupRetentionDays == 7, "selection and retention reload");
+    }
+
+    private static void VerifyMapDeletion()
+    {
+        var db = ServerDatabase.Primary.Open(SessionMode.System);
+        var maps = db.GetCollection<MapInfo>();
+        var empty = maps.CreateNewObject();
+        var linked = maps.CreateNewObject();
+        var keep = maps.CreateNewObject();
+        var floor = db.GetCollection<DungeonMapInfo>().CreateNewObject();
+        floor.Dungeon = db.GetCollection<DungeonInfo>().CreateNewObject();
+        floor.Map = linked;
+        var regions = db.GetCollection<MapRegion>();
+        var origin = regions.CreateNewObject();
+        origin.Map = keep;
+        var destination = regions.CreateNewObject();
+        destination.Map = linked;
+        var movement = db.GetCollection<MovementInfo>().CreateNewObject();
+        movement.SourceRegion = origin;
+        movement.DestinationRegion = destination;
+        db.Save(true);
+
+        Check(linked.Dungeon == floor.Dungeon && empty.Dungeon == null, "map dungeon lookup before deletion");
+        empty.Delete();
+        linked.Delete();
+        Check(maps.Binding.Single() == keep && floor.Map == null && floor.Dungeon != null, "map deletion clears the writable dungeon link");
+        Check(regions.Binding.Single() == origin && origin.SourceMovements.Count == 0 &&
+            db.GetCollection<MovementInfo>().Count == 0, "map deletion cascades through regions and movements");
+        db.Save(true);
+
+        var saved = ServerDatabase.Primary.Open(SessionMode.ReadOnly);
+        Check(saved.GetCollection<MapInfo>().Binding.Single().Index == keep.Index &&
+            saved.GetCollection<MapRegion>().Binding.Single().Map.Index == keep.Index &&
+            saved.GetCollection<MovementInfo>().Count == 0 &&
+            saved.GetCollection<DungeonMapInfo>().Binding.Single().Map == null, "map deletion survives reload");
     }
 
     private static void AnswerReset(BarButtonItem reset, DialogResult answer)
